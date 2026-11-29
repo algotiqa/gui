@@ -29,6 +29,7 @@ import {SaveButton} from "../../../../../../component/button/save/save.button";
 import {InputNumber} from "../../../../../../component/form/input-number/input-number";
 import {PortfolioService} from "../../../../../../service/portfolio.service";
 import {
+  AnalysisResultSet,
   ExecutionResult,
   Model, PositionAnalysisRequest, PositionAnalysisResponse, PositionParameters, TradingPosition
 } from "../../../../../../model/position-sizing";
@@ -89,16 +90,22 @@ export class PositionSizingPanel extends AbstractPanel {
 
   par : PositionAnalysisResponse = new PositionAnalysisResponse()
 
+  error : boolean = false
+
   profitType = new FormControl("net")
   chartType  = new FormControl("equity")
   axisType   = new FormControl("time")
+  filterType = new FormControl("filtered")
 
   chartEquity  : ChartOptions;
   chartDrawdown: ChartOptions;
   chartPosition: ChartOptions;
 
   summaryColumns: FlexTableColumn[] = [];
-  summaryData   : SummaryRow[]      = []
+  summaryDataUnf: SummaryRow[]      = []
+  summaryDataFil: SummaryRow[]      = []
+
+  resultSet = new AnalysisResultSet()
 
   @ViewChild("inInitCap")    inInitCapComp?   : InputNumber
   @ViewChild("inMaxTolDDP")  inMaxxDDPerComp? : InputNumber
@@ -348,28 +355,39 @@ export class PositionSizingPanel extends AbstractPanel {
   }
 
   //-------------------------------------------------------------------------
+
+  onFilterTypeChange() {
+    this.resultSet = (this.filterType.value == "filtered")
+                        ? this.par.filtered
+                        : this.par.unfiltered
+
+    if (this.resultSet.noLosses) {
+      this.snackBar.open(this.loc("noLosses"), undefined, { duration: 3000 })
+    }
+
+    this.rebuildChart()
+  }
+
+  //-------------------------------------------------------------------------
   //---
   //--- Private methods
   //---
   //-------------------------------------------------------------------------
 
   private buildEquityChartOptions() : ChartOptions {
-    return Lib.chart.buildLineOptions({
-    })
+    return Lib.chart.buildLineOptions({})
   }
 
   //-------------------------------------------------------------------------
 
   private buildDrawdownChartOptions() : ChartOptions {
-    return Lib.chart.buildLineOptions({
-    })
+    return Lib.chart.buildLineOptions({})
   }
 
   //-------------------------------------------------------------------------
 
   private buildPositionChartOptions() : ChartOptions {
-    return Lib.chart.buildLineOptions({
-    })
+    return Lib.chart.buildLineOptions({})
   }
 
   //-------------------------------------------------------------------------
@@ -389,7 +407,7 @@ export class PositionSizingPanel extends AbstractPanel {
       res => {
         this.par      = res
         this.params   = res.params
-        this.curModel = res.current.model
+        this.curModel = res.filtered.current.model
 
         if (res.paramSpecs) {
           this.paramSpecs = res.paramSpecs
@@ -397,12 +415,14 @@ export class PositionSizingPanel extends AbstractPanel {
           this.setupModelDefaults()
         }
 
-        if (res.noLosses) {
-          this.snackBar.open(this.loc("noLosses"), undefined, { duration: 3000 })
-        }
-
-        this.rebuildChart()
-        this.summaryData = this.buildSummary()
+        this.onFilterTypeChange()
+        this.summaryDataUnf = this.buildSummary(res.unfiltered)
+        this.summaryDataFil = this.buildSummary(res.filtered)
+        this.error = false
+      },
+      err => {
+        //--- Disable things as probably the trading system is not assigned to a portfolio
+        this.error = true
       }
     )
   }
@@ -420,35 +440,36 @@ export class PositionSizingPanel extends AbstractPanel {
   //-------------------------------------------------------------------------
 
   private rebuildChart() {
-    this.rebuildEquityChart()
-    this.rebuildDrawdownChart()
-    this.rebuildPositionChart()
+    let rs = this.resultSet
+    this.rebuildEquityChart(rs)
+    this.rebuildDrawdownChart(rs)
+    this.rebuildPositionChart(rs)
   }
 
   //-------------------------------------------------------------------------
 
-  private rebuildEquityChart() {
+  private rebuildEquityChart(rs : AnalysisResultSet) {
     let datasets : any[] = []
-    let xAxis = this.getXAxis(this.par.time)
+    let xAxis = this.getXAxis(rs.time)
 
     if (this.profitType.value == "gross") {
       this.chartEquity.title = this.getTitle("grossEquity")
 
-      datasets.push(Lib.chart.buildDataset(this.loc("baselineChart"), xAxis, this.par.baseline.gross.equity, false, "#808080"))
-      datasets.push(Lib.chart.buildDataset(this.loc("currentChart"),  xAxis, this.par.current .gross.equity, false, "#008FFB"))
+      datasets.push(Lib.chart.buildDataset(this.loc("baselineChart"), xAxis, rs.baseline.gross.equity, false, "#808080"))
+      datasets.push(Lib.chart.buildDataset(this.loc("currentChart"),  xAxis, rs.current .gross.equity, false, "#008FFB"))
 
-      if (this.par.selected) {
-        datasets.push(Lib.chart.buildDataset(this.loc("selectedChart"), xAxis, this.par.selected.gross.equity, false, "#20A020"))
+      if (rs.selected) {
+        datasets.push(Lib.chart.buildDataset(this.loc("selectedChart"), xAxis, rs.selected.gross.equity, false, "#20A020"))
       }
     }
     else {
       this.chartEquity.title = this.getTitle("netEquity")
 
-      datasets.push(Lib.chart.buildDataset(this.loc("baselineChart"), xAxis, this.par.baseline.net.equity, false, "#808080"))
-      datasets.push(Lib.chart.buildDataset(this.loc("currentChart"),  xAxis, this.par.current .net.equity, false, "#008FFB"))
+      datasets.push(Lib.chart.buildDataset(this.loc("baselineChart"), xAxis, rs.baseline.net.equity, false, "#808080"))
+      datasets.push(Lib.chart.buildDataset(this.loc("currentChart"),  xAxis, rs.current .net.equity, false, "#008FFB"))
 
-      if (this.par.selected) {
-        datasets.push(Lib.chart.buildDataset(this.loc("selectedChart"), xAxis, this.par.selected.net.equity, false, "#20A020"))
+      if (rs.selected) {
+        datasets.push(Lib.chart.buildDataset(this.loc("selectedChart"), xAxis, rs.selected.net.equity, false, "#20A020"))
       }
     }
 
@@ -459,28 +480,28 @@ export class PositionSizingPanel extends AbstractPanel {
 
   //-------------------------------------------------------------------------
 
-  private rebuildDrawdownChart() {
+  private rebuildDrawdownChart(rs : AnalysisResultSet) {
     let datasets : any[] = []
-    let xAxis = this.par.time
+    let xAxis = rs.time
 
     if (this.profitType.value == "gross") {
       this.chartDrawdown.title = this.getTitle("grossDrawdown")
 
-      datasets.push(Lib.chart.buildDataset(this.loc("baselineChart"), xAxis, this.par.baseline.gross.drawdownPerc, false, "#808080"))
-      datasets.push(Lib.chart.buildDataset(this.loc("currentChart"),  xAxis, this.par.current .gross.drawdownPerc, false, "#008FFB"))
+      datasets.push(Lib.chart.buildDataset(this.loc("baselineChart"), xAxis, rs.baseline.gross.drawdownPerc, false, "#808080"))
+      datasets.push(Lib.chart.buildDataset(this.loc("currentChart"),  xAxis, rs.current .gross.drawdownPerc, false, "#008FFB"))
 
-      if (this.par.selected) {
-        datasets.push(Lib.chart.buildDataset(this.loc("selectedChart"), xAxis, this.par.selected.gross.drawdownPerc, true))
+      if (rs.selected) {
+        datasets.push(Lib.chart.buildDataset(this.loc("selectedChart"), xAxis, rs.selected.gross.drawdownPerc, true))
       }
     }
     else {
       this.chartDrawdown.title = this.getTitle("netDrawdown")
 
-      datasets.push(Lib.chart.buildDataset(this.loc("baselineChart"),  xAxis, this.par.baseline.net.drawdownPerc, false, "#808080"))
-      datasets.push(Lib.chart.buildDataset(this.loc("currentChart"),   xAxis, this.par.current .net.drawdownPerc, false, "#008FFB"))
+      datasets.push(Lib.chart.buildDataset(this.loc("baselineChart"),  xAxis, rs.baseline.net.drawdownPerc, false, "#808080"))
+      datasets.push(Lib.chart.buildDataset(this.loc("currentChart"),   xAxis, rs.current .net.drawdownPerc, false, "#008FFB"))
 
-      if (this.par.selected) {
-        datasets.push(Lib.chart.buildDataset(this.loc("selectedChart"), xAxis, this.par.selected.net.drawdownPerc, false, "#20A020"))
+      if (rs.selected) {
+        datasets.push(Lib.chart.buildDataset(this.loc("selectedChart"), xAxis, rs.selected.net.drawdownPerc, false, "#20A020"))
       }
     }
 
@@ -491,28 +512,28 @@ export class PositionSizingPanel extends AbstractPanel {
 
   //-------------------------------------------------------------------------
 
-  private rebuildPositionChart() {
+  private rebuildPositionChart(rs : AnalysisResultSet) {
     let datasets : any[] = []
-    let xAxis = this.getXAxis(this.par.time)
+    let xAxis = this.getXAxis(rs.time)
 
     if (this.profitType.value == "gross") {
       this.chartPosition.title = this.getTitle("grossPosition")
 
-      datasets.push(Lib.chart.buildDataset(this.loc("baselineChart"), xAxis, this.par.baseline.gross.positions, false, "#808080"))
-      datasets.push(Lib.chart.buildDataset(this.loc("currentChart"),  xAxis, this.par.current .gross.positions, false, "#008FFB"))
+      datasets.push(Lib.chart.buildDataset(this.loc("baselineChart"), xAxis, rs.baseline.gross.positions, false, "#808080"))
+      datasets.push(Lib.chart.buildDataset(this.loc("currentChart"),  xAxis, rs.current .gross.positions, false, "#008FFB"))
 
-      if (this.par.selected) {
-        datasets.push(Lib.chart.buildDataset(this.loc("selectedChart"), xAxis, this.par.selected.gross.positions, false, "#20A020"))
+      if (rs.selected) {
+        datasets.push(Lib.chart.buildDataset(this.loc("selectedChart"), xAxis, rs.selected.gross.positions, false, "#20A020"))
       }
     }
     else {
       this.chartPosition.title = this.getTitle("netPosition")
 
-      datasets.push(Lib.chart.buildDataset(this.loc("baselineChart"), xAxis, this.par.baseline.net.positions, false, "#808080"))
-      datasets.push(Lib.chart.buildDataset(this.loc("currentChart"),  xAxis, this.par.current .net.positions, false, "#008FFB"))
+      datasets.push(Lib.chart.buildDataset(this.loc("baselineChart"), xAxis, rs.baseline.net.positions, false, "#808080"))
+      datasets.push(Lib.chart.buildDataset(this.loc("currentChart"),  xAxis, rs.current .net.positions, false, "#008FFB"))
 
-      if (this.par.selected) {
-        datasets.push(Lib.chart.buildDataset(this.loc("selectedChart"), xAxis, this.par.selected.net.positions, false, "#20A020"))
+      if (rs.selected) {
+        datasets.push(Lib.chart.buildDataset(this.loc("selectedChart"), xAxis, rs.selected.net.positions, false, "#20A020"))
       }
     }
 
@@ -532,7 +553,7 @@ export class PositionSizingPanel extends AbstractPanel {
   //-------------------------------------------------------------------------
 
   private updateChartType(chart : ChartOptions) {
-    if (this.axisType.value == "number") {
+    if (this.axisType.value == "trade") {
       chart.xaxis = <ApexXAxis>{
         type:"numeric",
         tickAmount: 20,
@@ -668,15 +689,15 @@ export class PositionSizingPanel extends AbstractPanel {
 
   //-------------------------------------------------------------------------
 
-  private buildSummary() : SummaryRow[] {
-    let baseline = this.par.baseline .gross
-    let current  = this.par.current  .gross
-    let selected = this.par.selected?.gross
+  private buildSummary(rs : AnalysisResultSet) : SummaryRow[] {
+    let baseline = rs.baseline .gross
+    let current  = rs.current  .gross
+    let selected = rs.selected?.gross
 
     if (this.profitType.value == "net") {
-      baseline = this.par.baseline .net
-      current  = this.par.current  .net
-      selected = this.par.selected?.net
+      baseline = rs.baseline .net
+      current  = rs.current  .net
+      selected = rs.selected?.net
     }
 
     return [
@@ -689,11 +710,11 @@ export class PositionSizingPanel extends AbstractPanel {
     ]
   }
 
-    //-------------------------------------------------------------------------
+  //-------------------------------------------------------------------------
 
-    private tf(value : boolean) : string {
-        return value ? "\u{26A0}" : "-"
-    }
+  private tf(value : boolean) : string {
+      return value ? "\u{26A0}" : "-"
+  }
 
   //-------------------------------------------------------------------------
   //--- Optimization

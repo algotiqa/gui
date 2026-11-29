@@ -56,18 +56,12 @@ export class PositionParameters {
 export class PositionAnalysisResponse {
   tradingSystem   : TradingSystemInfo = new TradingSystemInfo()
   params          : PositionParameters= new PositionParameters()
-  baseline        : AnalysisResult    = new AnalysisResult()
-  current         : AnalysisResult    = new AnalysisResult()
-  selected        : AnalysisResult    = new AnalysisResult()
-  time            : Date[]            = []
   paramSpecs      : { [name:string]:ParamSpec } = {}
   modelSpecs      : { [name:string]:ParamSpec } = {}
   usedMargin      : number = 0
-  grossRisk       : number = 0
-  netRisk         : number = 0
-  noLosses        : boolean= false
-  ruinCapital     : number = 0
   costPerOperation: number = 0
+  unfiltered      : AnalysisResultSet = new AnalysisResultSet()
+  filtered        : AnalysisResultSet = new AnalysisResultSet()
 }
 
 //=============================================================================
@@ -75,6 +69,18 @@ export class PositionAnalysisResponse {
 export class TradingSystemInfo {
   id   : number = 0
   name : string = ""
+}
+
+//=============================================================================
+
+export class AnalysisResultSet {
+  time      : Date[]         = []
+  baseline  : AnalysisResult = new AnalysisResult()
+  current   : AnalysisResult = new AnalysisResult()
+  selected  : AnalysisResult = new AnalysisResult()
+  grossRisk : number         = 0
+  netRisk   : number         = 0
+  noLosses  : boolean        = false
 }
 
 //=============================================================================
@@ -119,6 +125,7 @@ export class RunConfig {
   runsPerSimul    : number = 5000
   projectionYears : number = 1
   tradesPerYear?  : number
+  returnSource    : string = "filtered"
 }
 
 //=============================================================================

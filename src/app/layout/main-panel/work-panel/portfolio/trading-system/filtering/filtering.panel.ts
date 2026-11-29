@@ -100,6 +100,8 @@ export class FilteringPanel extends AbstractPanel {
   baseline     = new TradingFilter()
   tradingSystem= new TradingSystemSmall()
 
+  error : boolean = false
+
   summaryColumns: FlexTableColumn[] = [];
   summaryData   : SummaryRow[]      = []
 
@@ -353,6 +355,11 @@ export class FilteringPanel extends AbstractPanel {
         this.createActivationChart(res);
         this.setupPortfolioInfo(res.portfolio)
         this.setupMetrics(res.outcomes)
+        this.error = false
+      },
+      err => {
+        //--- Disable things as probably the trading system is not assigned to a portfolio
+        this.error = true
       }
     )
   }

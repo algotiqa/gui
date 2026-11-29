@@ -31,8 +31,8 @@
         </tr>
 
         <tr>
-          <td><input-number    #inRiskVal  [(value)]="req.params.riskValue"      [label]="loc('riskValue')"      [min]="minP('riskValue')" [max]="maxP('riskValue')" [optional]="optP('riskValue')" [disabled]="req.params.riskPerUnit != 'fixedValue'"></input-number></td>
-          <td></td>
+          <td><input-number    #inRiskVal [(value)]="req.params.riskValue"       [label]="loc('riskValue')"  [min]="minP('riskValue')" [max]="maxP('riskValue')" [optional]="optP('riskValue')" [disabled]="req.params.riskPerUnit != 'fixedValue'"></input-number></td>
+          <td><select-required #srRetSrc  [(key)]  ="req.runConfig.returnSource" [label]="loc('returnSource')" [map]="labelMap('returnSourceType')" class="field-to-optimize"></select-required></td>
           <td></td>
         </tr>
       </table>

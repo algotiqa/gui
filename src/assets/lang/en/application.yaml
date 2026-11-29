@@ -809,7 +809,7 @@ page:
       drawdown       : Drawdown
       position       : Position
       time           : Time
-      number         : Number
+      trade          : Trade
       grossEquity    : Equity (gross)
       netEquity      : Equity (net)
       grossDrawdown  : Drawdown percentage (gross)
@@ -821,6 +821,9 @@ page:
       selectedChart  : Selected
       ruinCapital    : Ruin capital ( = margin)
       maxTolDD       : Max tolerated drawdown
+      filtered       : Filtered
+      unfiltered     : Unfiltered
+
       summ:
         name            : Metric
         baseline        : Baseline
@@ -1149,6 +1152,11 @@ page:
           name: 4 years
         - id: 5
           name: 5 years
+
+      returnSource: Source of returns
+      returnSourceType:
+        filtered  : Filtered
+        unfiltered: Unfiltered
 
     deleteTradingSystem:
       title  : Delete trading system

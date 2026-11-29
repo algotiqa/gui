@@ -3,9 +3,9 @@
     <back-button></back-button>
     |
     <period-selector    [(period)]="period" (periodChange)="onPeriodChange($event)"></period-selector>
-    <run-button         (click)="onRunClick()"     ></run-button>
-    <optimize-button    (click)="onOptimizeClick()"></optimize-button>
-    <save-button        (click)="onSaveClick()"    [disabled]="saveDisabled()"></save-button>
+    <run-button         (click)="onRunClick()"      [disabled]="error"></run-button>
+    <optimize-button    (click)="onOptimizeClick()" [disabled]="error"></optimize-button>
+    <save-button        (click)="onSaveClick()"     [disabled]="saveDisabled()||error"></save-button>
     <reload-button      (click)="onReloadClick()"  ></reload-button>
     <performance-button (click)="onPerformanceClick()"></performance-button>
     <span class="divider"></span>

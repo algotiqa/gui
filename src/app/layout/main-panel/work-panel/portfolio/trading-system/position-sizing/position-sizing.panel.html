@@ -3,9 +3,9 @@
     <back-button></back-button>
     |
     <period-selector [(period)]="period" (periodChange)="onPeriodChange($event)"></period-selector>
-    <run-button      (click)="onRunClick()"      [disabled]="!runEnabled()"></run-button>
-    <optimize-button (click)="onOptimizeClick()"></optimize-button>
-    <save-button     (click)="onSaveClick()"    [disabled]="!saveEnabled()"></save-button>
+    <run-button      (click)="onRunClick()"      [disabled]="!runEnabled() || error"></run-button>
+    <optimize-button (click)="onOptimizeClick()" [disabled]="error"></optimize-button>
+    <save-button     (click)="onSaveClick()"     [disabled]="!saveEnabled() || error"></save-button>
     <reload-button   (click)="onReloadClick()"  ></reload-button>
 
     <mat-button-toggle-group [hideSingleSelectionIndicator]="true" [formControl]="chartType">
@@ -20,9 +20,14 @@
       <mat-button-toggle value="net"    (change)="onProfitTypeChange()">{{ loc("net") }}</mat-button-toggle>
     </mat-button-toggle-group>
 
+    <mat-button-toggle-group [hideSingleSelectionIndicator]="true" [formControl]="filterType">
+      <mat-button-toggle value="filtered"   (change)="onFilterTypeChange()">{{ loc("filtered") }}</mat-button-toggle>
+      <mat-button-toggle value="unfiltered" (change)="onFilterTypeChange()">{{ loc("unfiltered") }}</mat-button-toggle>
+    </mat-button-toggle-group>
+
     <mat-button-toggle-group [hideSingleSelectionIndicator]="true" [formControl]="axisType">
-      <mat-button-toggle value="time"   (change)="onAxisTypeChange()">{{ loc("time") }}</mat-button-toggle>
-      <mat-button-toggle value="number" (change)="onAxisTypeChange()">{{ loc("number") }}</mat-button-toggle>
+      <mat-button-toggle value="time"  (change)="onAxisTypeChange()">{{ loc("time") }}</mat-button-toggle>
+      <mat-button-toggle value="trade" (change)="onAxisTypeChange()">{{ loc("trade") }}</mat-button-toggle>
     </mat-button-toggle-group>
   </list-buttons>
 
@@ -96,8 +101,8 @@
           }
 
           <tr><td>{{loc('usedMargin')}}</td> <td class="cell-style">{{par.usedMargin}}</td></tr>
-          <tr><td>{{loc('grossRisk')}}</td>  <td class="cell-style">{{par.grossRisk}}</td></tr>
-          <tr><td>{{loc('netRisk')}}</td>    <td class="cell-style">{{par.netRisk}}</td></tr>
+          <tr><td>{{loc('grossRisk')}}</td>  <td class="cell-style">{{resultSet.grossRisk}}</td></tr>
+          <tr><td>{{loc('netRisk')}}</td>    <td class="cell-style">{{resultSet.netRisk}}</td></tr>
           <tr><td>{{loc('costPerOper')}}</td><td class="cell-style">{{par.costPerOperation}}</td></tr>
         </table>
       </mat-card-content>
@@ -138,9 +143,15 @@
 
   <list-content>
     @if (chartType.value == "summary") {
-      <simple-table #table
-                    [columns]    = "summaryColumns"
-                    [data]       = "summaryData"
+      <h4>{{loc("unfiltered")}}</h4>
+      <simple-table [columns]    = "summaryColumns"
+                    [data]       = "summaryDataUnf"
+                    [searchPanel]= "false"
+      ></simple-table>
+
+      <h4>{{loc("filtered")}}</h4>
+      <simple-table [columns]    = "summaryColumns"
+                    [data]       = "summaryDataFil"
                     [searchPanel]= "false"
       ></simple-table>
     }
