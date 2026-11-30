@@ -3,10 +3,11 @@
     <back-button></back-button>
     |
     <period-selector [(period)]="period" (periodChange)="onPeriodChange($event)"></period-selector>
-    <run-button      (click)="onRunClick()"      [disabled]="!runEnabled() || error"></run-button>
-    <optimize-button (click)="onOptimizeClick()" [disabled]="error"></optimize-button>
-    <save-button     (click)="onSaveClick()"     [disabled]="!saveEnabled() || error"></save-button>
-    <reload-button   (click)="onReloadClick()"  ></reload-button>
+    <run-button         (click)="onRunClick()"      [disabled]="!runEnabled() || error"></run-button>
+    <optimize-button    (click)="onOptimizeClick()" [disabled]="error"></optimize-button>
+    <save-button        (click)="onSaveClick()"     [disabled]="!saveEnabled() || error"></save-button>
+    <reload-button      (click)="onReloadClick()"  ></reload-button>
+    <performance-button (click)="onPerformanceClick()"></performance-button>
 
     <mat-button-toggle-group [hideSingleSelectionIndicator]="true" [formControl]="chartType">
       <mat-button-toggle value="summary"  (change)="onChartTypeChange()">{{ loc("summary") }}</mat-button-toggle>

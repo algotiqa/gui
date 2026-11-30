@@ -53,6 +53,8 @@ import {OptimizeParameterDialog} from "./optimize/parameter/parameter.dialog";
 import {OptimizeProgressDialog}  from "./optimize/progress/progress.dialog";
 import {OptimizeResultDialog}    from "./optimize/result/result.dialog";
 import {DialogData} from "./optimize/dialog-data";
+import {PerformanceButton} from "../../../../../../component/button/performance/performance.button";
+import {ModuleService} from "../../../../../../service/module.service";
 
 //=============================================================================
 
@@ -63,7 +65,7 @@ import {DialogData} from "./optimize/dialog-data";
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [MatButtonModule, MatCardModule, MatIconModule, MatInputModule, RouterModule, ListPanel, ListButtons,
     ListContent, BackButton, OptimizeButton, PeriodSelector, ReloadButton, RunButton, SaveButton, ListLeft,
-    InputNumber, SelectRequired, MatButtonToggle, MatButtonToggleGroup, ReactiveFormsModule, ChartComponent, SimpleTablePanel]
+    InputNumber, SelectRequired, MatButtonToggle, MatButtonToggleGroup, ReactiveFormsModule, ChartComponent, SimpleTablePanel, PerformanceButton]
 })
 
 //=============================================================================
@@ -136,6 +138,7 @@ export class PositionSizingPanel extends AbstractPanel {
               private route                : ActivatedRoute,
               private portfolioService     : PortfolioService,
               private navigationService    : NavigationService,
+              private moduleService        : ModuleService,
               public  dialog               : MatDialog
   ) {
 
@@ -334,6 +337,12 @@ export class PositionSizingPanel extends AbstractPanel {
 
   onReloadClick() {
     this.callService(this.buildDefaultRequest())
+  }
+
+  //-------------------------------------------------------------------------
+
+  onPerformanceClick() {
+    this.moduleService.openPerformanceMetrics(this.tsId)
   }
 
   //-------------------------------------------------------------------------
