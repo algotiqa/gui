@@ -97,12 +97,13 @@ export class ModelPerformance {
   equity          : number[] = []
   drawdownPerc    : number[] = []
   positions       : number[] = []
-  return          : number = 0
-  maxDrawdown     : number = 0
-  maxDrawdownPerc : number = 0
-  returnDrawdRatio: number = 0
-  returnOnAccount : number = 0
-  ruined          : boolean = false
+  return          : number   = 0
+  maxDrawdown     : number   = 0
+  maxDrawdownPerc : number   = 0
+  returnDrawdRatio: number   = 0
+  returnOnAccount : number   = 0
+  ruined          : boolean  = false
+  error           : string   = ""
 }
 
 //=============================================================================

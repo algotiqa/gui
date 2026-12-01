@@ -12,7 +12,11 @@
 
     <mat-card class="work-layout">
       <mat-card-header>
-        <mat-card-title>{{title}}</mat-card-title>
+        <mat-card-title-group>
+          <mat-card-title>{{title}}</mat-card-title>
+        </mat-card-title-group>
+
+        <ng-content select="title-buttons"></ng-content>
       </mat-card-header>
 
       <mat-card-content class="content-layout">

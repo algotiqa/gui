@@ -10,7 +10,13 @@
 import {Component, Input, ChangeDetectionStrategy} from "@angular/core";
 import {MatFormFieldModule} from "@angular/material/form-field";
 import {FormsModule, ReactiveFormsModule} from "@angular/forms";
-import {MatCard, MatCardActions, MatCardContent, MatCardHeader, MatCardTitle} from "@angular/material/card";
+import {
+  MatCard,
+  MatCardContent,
+  MatCardHeader,
+  MatCardTitle,
+  MatCardTitleGroup
+} from "@angular/material/card";
 
 //=============================================================================
 
@@ -75,11 +81,23 @@ export class ListContent {}
 //=============================================================================
 
 @Component({
+  selector: 'title-buttons',
+  template: `<ng-content></ng-content>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styles: [`
+    :host {
+    }`]
+})
+export class TitleButtons {}
+
+//=============================================================================
+
+@Component({
   selector: 'list-panel',
   templateUrl: './list-panel.html',
   styleUrls  :['./list-panel.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [MatFormFieldModule, FormsModule, ReactiveFormsModule, MatCard, MatCardContent, MatCardHeader, MatCardTitle, MatCardActions]
+  imports: [MatFormFieldModule, FormsModule, ReactiveFormsModule, MatCard, MatCardContent, MatCardHeader, MatCardTitle, MatCardTitleGroup]
 })
 
 //=============================================================================

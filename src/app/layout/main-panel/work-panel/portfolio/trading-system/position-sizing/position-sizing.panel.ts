@@ -15,7 +15,13 @@ import {MatIconModule}        from "@angular/material/icon";
 import {MatButtonModule}      from "@angular/material/button";
 import {ActivatedRoute, Router, RouterModule} from "@angular/router";
 import {MatDialog} from "@angular/material/dialog";
-import {ListButtons, ListContent, ListLeft, ListPanel} from "../../../../../../component/panel/list-panel/list-panel";
+import {
+  ListButtons,
+  ListContent,
+  ListLeft,
+  ListPanel,
+  TitleButtons
+} from "../../../../../../component/panel/list-panel/list-panel";
 import {AbstractPanel} from "../../../../../../component/abstract.panel";
 import {EventBusService} from "../../../../../../service/eventbus.service";
 import {LabelService} from "../../../../../../service/label.service";
@@ -29,9 +35,10 @@ import {SaveButton} from "../../../../../../component/button/save/save.button";
 import {InputNumber} from "../../../../../../component/form/input-number/input-number";
 import {PortfolioService} from "../../../../../../service/portfolio.service";
 import {
+  AnalysisResult,
   AnalysisResultSet,
   ExecutionResult,
-  Model, PositionAnalysisRequest, PositionAnalysisResponse, PositionParameters, TradingPosition
+  Model, ModelPerformance, PositionAnalysisRequest, PositionAnalysisResponse, PositionParameters, TradingPosition
 } from "../../../../../../model/position-sizing";
 import {SelectRequired} from "../../../../../../component/form/select-required/select-required";
 import {ParamSpec} from "../../../../../../model/model";
@@ -55,6 +62,7 @@ import {OptimizeResultDialog}    from "./optimize/result/result.dialog";
 import {DialogData} from "./optimize/dialog-data";
 import {PerformanceButton} from "../../../../../../component/button/performance/performance.button";
 import {ModuleService} from "../../../../../../service/module.service";
+import {MessageButton} from "../../../../../../component/button/message/message.button";
 
 //=============================================================================
 
@@ -65,7 +73,7 @@ import {ModuleService} from "../../../../../../service/module.service";
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [MatButtonModule, MatCardModule, MatIconModule, MatInputModule, RouterModule, ListPanel, ListButtons,
     ListContent, BackButton, OptimizeButton, PeriodSelector, ReloadButton, RunButton, SaveButton, ListLeft,
-    InputNumber, SelectRequired, MatButtonToggle, MatButtonToggleGroup, ReactiveFormsModule, ChartComponent, SimpleTablePanel, PerformanceButton]
+    InputNumber, SelectRequired, MatButtonToggle, MatButtonToggleGroup, ReactiveFormsModule, ChartComponent, SimpleTablePanel, PerformanceButton, TitleButtons, MessageButton]
 })
 
 //=============================================================================
@@ -108,6 +116,8 @@ export class PositionSizingPanel extends AbstractPanel {
   summaryDataFil: SummaryRow[]      = []
 
   resultSet = new AnalysisResultSet()
+
+  errors : string[] = []
 
   @ViewChild("inInitCap")    inInitCapComp?   : InputNumber
   @ViewChild("inMaxTolDDP")  inMaxxDDPerComp? : InputNumber
@@ -428,6 +438,7 @@ export class PositionSizingPanel extends AbstractPanel {
         this.summaryDataUnf = this.buildSummary(res.unfiltered)
         this.summaryDataFil = this.buildSummary(res.filtered)
         this.error = false
+        this.updateErrors(res)
       },
       err => {
         //--- Disable things as probably the trading system is not assigned to a portfolio
@@ -465,9 +476,12 @@ export class PositionSizingPanel extends AbstractPanel {
       this.chartEquity.title = this.getTitle("grossEquity")
 
       datasets.push(Lib.chart.buildDataset(this.loc("baselineChart"), xAxis, rs.baseline.gross.equity, false, "#808080"))
-      datasets.push(Lib.chart.buildDataset(this.loc("currentChart"),  xAxis, rs.current .gross.equity, false, "#008FFB"))
 
-      if (rs.selected) {
+      if (rs.current.gross.error == "") {
+        datasets.push(Lib.chart.buildDataset(this.loc("currentChart"),  xAxis, rs.current.gross.equity, false, "#008FFB"))
+      }
+
+      if (rs.selected && rs.selected.gross.error == "") {
         datasets.push(Lib.chart.buildDataset(this.loc("selectedChart"), xAxis, rs.selected.gross.equity, false, "#20A020"))
       }
     }
@@ -475,9 +489,12 @@ export class PositionSizingPanel extends AbstractPanel {
       this.chartEquity.title = this.getTitle("netEquity")
 
       datasets.push(Lib.chart.buildDataset(this.loc("baselineChart"), xAxis, rs.baseline.net.equity, false, "#808080"))
-      datasets.push(Lib.chart.buildDataset(this.loc("currentChart"),  xAxis, rs.current .net.equity, false, "#008FFB"))
 
-      if (rs.selected) {
+      if (rs.current.net.error == "") {
+        datasets.push(Lib.chart.buildDataset(this.loc("currentChart"),  xAxis, rs.current.net.equity, false, "#008FFB"))
+      }
+
+      if (rs.selected && rs.selected.net.error == "") {
         datasets.push(Lib.chart.buildDataset(this.loc("selectedChart"), xAxis, rs.selected.net.equity, false, "#20A020"))
       }
     }
@@ -497,9 +514,12 @@ export class PositionSizingPanel extends AbstractPanel {
       this.chartDrawdown.title = this.getTitle("grossDrawdown")
 
       datasets.push(Lib.chart.buildDataset(this.loc("baselineChart"), xAxis, rs.baseline.gross.drawdownPerc, false, "#808080"))
-      datasets.push(Lib.chart.buildDataset(this.loc("currentChart"),  xAxis, rs.current .gross.drawdownPerc, false, "#008FFB"))
 
-      if (rs.selected) {
+      if (rs.current.gross.error == "") {
+        datasets.push(Lib.chart.buildDataset(this.loc("currentChart"),  xAxis, rs.current.gross.drawdownPerc, false, "#008FFB"))
+      }
+
+      if (rs.selected && rs.selected.gross.error == "") {
         datasets.push(Lib.chart.buildDataset(this.loc("selectedChart"), xAxis, rs.selected.gross.drawdownPerc, true))
       }
     }
@@ -507,9 +527,12 @@ export class PositionSizingPanel extends AbstractPanel {
       this.chartDrawdown.title = this.getTitle("netDrawdown")
 
       datasets.push(Lib.chart.buildDataset(this.loc("baselineChart"),  xAxis, rs.baseline.net.drawdownPerc, false, "#808080"))
-      datasets.push(Lib.chart.buildDataset(this.loc("currentChart"),   xAxis, rs.current .net.drawdownPerc, false, "#008FFB"))
 
-      if (rs.selected) {
+      if (rs.current.net.error == "") {
+        datasets.push(Lib.chart.buildDataset(this.loc("currentChart"),   xAxis, rs.current.net.drawdownPerc, false, "#008FFB"))
+      }
+
+      if (rs.selected && rs.selected.net.error == "") {
         datasets.push(Lib.chart.buildDataset(this.loc("selectedChart"), xAxis, rs.selected.net.drawdownPerc, false, "#20A020"))
       }
     }
@@ -529,9 +552,12 @@ export class PositionSizingPanel extends AbstractPanel {
       this.chartPosition.title = this.getTitle("grossPosition")
 
       datasets.push(Lib.chart.buildDataset(this.loc("baselineChart"), xAxis, rs.baseline.gross.positions, false, "#808080"))
-      datasets.push(Lib.chart.buildDataset(this.loc("currentChart"),  xAxis, rs.current .gross.positions, false, "#008FFB"))
 
-      if (rs.selected) {
+      if (rs.current.gross.error == "") {
+        datasets.push(Lib.chart.buildDataset(this.loc("currentChart"),  xAxis, rs.current .gross.positions, false, "#008FFB"))
+      }
+
+      if (rs.selected && rs.selected.gross.error == "") {
         datasets.push(Lib.chart.buildDataset(this.loc("selectedChart"), xAxis, rs.selected.gross.positions, false, "#20A020"))
       }
     }
@@ -539,9 +565,12 @@ export class PositionSizingPanel extends AbstractPanel {
       this.chartPosition.title = this.getTitle("netPosition")
 
       datasets.push(Lib.chart.buildDataset(this.loc("baselineChart"), xAxis, rs.baseline.net.positions, false, "#808080"))
-      datasets.push(Lib.chart.buildDataset(this.loc("currentChart"),  xAxis, rs.current .net.positions, false, "#008FFB"))
 
-      if (rs.selected) {
+      if (rs.current.net.error == "") {
+        datasets.push(Lib.chart.buildDataset(this.loc("currentChart"), xAxis, rs.current.net.positions, false, "#008FFB"))
+      }
+
+      if (rs.selected && rs.selected.net.error == "") {
         datasets.push(Lib.chart.buildDataset(this.loc("selectedChart"), xAxis, rs.selected.net.positions, false, "#20A020"))
       }
     }
@@ -794,6 +823,45 @@ export class PositionSizingPanel extends AbstractPanel {
         }
       }
     })
+  }
+
+  //-------------------------------------------------------------------------
+  //--- Errors
+  //-------------------------------------------------------------------------
+
+  private updateErrors(res : PositionAnalysisResponse) {
+    let errors : string[] = []
+
+    this.updateErrorsFromSet("unfiltered", errors, res.unfiltered)
+    this.updateErrorsFromSet("filtered"  , errors, res.filtered)
+
+    this.errors = errors
+  }
+
+  //-------------------------------------------------------------------------
+
+  private updateErrorsFromSet(sourceType : string, errors : string[], ars : AnalysisResultSet) {
+    this.updateErrorsFromResult(sourceType, "current" , errors, ars.current)
+    this.updateErrorsFromResult(sourceType, "selected", errors, ars.selected)
+  }
+
+  //-------------------------------------------------------------------------
+
+  private updateErrorsFromResult(sourceType:string, modelType:string, errors : string[], ar : AnalysisResult) {
+    if (ar) {
+      this.updateErrorsFromPerf(sourceType, modelType, "gross", errors, ar.gross)
+      this.updateErrorsFromPerf(sourceType, modelType, "net"  , errors, ar.net)
+    }
+  }
+
+  //-------------------------------------------------------------------------
+
+  private updateErrorsFromPerf(sourceType:string, modelType:string, returnType:string, errors : string[], mp : ModelPerformance) {
+    if (mp.error != "") {
+      let message = sourceType +"/"+ modelType +"/"+ returnType+ ": "+ mp.error
+      errors.push(message)
+      console.log(message)
+    }
   }
 }
 

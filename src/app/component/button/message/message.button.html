@@ -1,0 +1,10 @@
+<button mat-icon-button [matMenuTriggerFor]="messageMenu" [hidden]="items.length == 0">
+  <span class="material-symbols-outlined" style="color:{{getColor()}}">{{getIcon()}}</span>
+</button>
+
+<mat-menu #messageMenu="matMenu" class="message-layout">
+  @for(item of items; track item) {
+      <span class="text-class">{{item}}</span>
+    <mat-divider></mat-divider>
+  }
+</mat-menu>
