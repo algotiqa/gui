@@ -317,19 +317,20 @@ model:
     netProfit  : Net profit
 
   trade:
-    tradeType          : Type
-    entryDate          : Entry date
-    entryPrice         : Entry price
-    entryLabel         : Entry label
-    exitDate           : Exit date
-    exitPrice          : Exit price
-    exitLabel          : Exit label
-    grossReturn        : Gross return
-    maxContracts       : Max contracts
-    entryDateAtBroker  : Entry date at broker
-    entryPriceAtBroker : Entry price at broker
-    exitDateAtBroker   : Exit date at broker
-    exitPriceAtBroker  : Exit price at broker
+    tradeType             : Type
+    entryDate             : Entry date
+    entryPrice            : Entry price
+    entryLabel            : Entry label
+    exitDate              : Exit date
+    exitPrice             : Exit price
+    exitLabel             : Exit label
+    grossReturnPerContract: Gross ret (per contr)
+    grossReturnTotal      : Gross ret (total)
+    maxContracts          : Max contracts
+    entryDateAtBroker     : Entry date at broker
+    entryPriceAtBroker    : Entry price at broker
+    exitDateAtBroker      : Exit date at broker
+    exitPriceAtBroker     : Exit price at broker
 
   annualAggregate:
       year         : Year
@@ -375,10 +376,14 @@ model:
     updatedAt    : Updated at
 
   positionOptimiz:
-    modelName    : Model
-    params       : Parameters
-    probOfSuccess: Prob of success
-    probOfFailure: Prob of failure
+    modelName             : Model
+    params                : Parameters
+    probOfSuccess         : Prob of success
+    probOfFailure         : Prob of failure
+    medianReturn          : Return
+    medianReturnOnAcc     : Ret on Acc
+    medianMaxDrawdownPerc : MaxDD %
+    medianRetDrawdRatio   : Ret/MaxDD
 
   account:
     code          : Code
@@ -1140,7 +1145,7 @@ page:
       taBestRetOnAcc     : Best return on account
       taBestProbOfFail   : Best risk of failure
       taBestMaxDD        : Best max drawdown
-
+      taError            : Error
       projection:
         - id: 1
           name: 1 year

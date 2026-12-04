@@ -97,7 +97,8 @@ export class PerformanceTradePanel extends AbstractPanel {
       new FlexTableColumn(ts, "exitPrice"),
       new FlexTableColumn(ts, "exitLabel"),
       new FlexTableColumn(ts, "tradeType"),
-      new FlexTableColumn(ts, "grossReturn"),
+      new FlexTableColumn(ts, "grossReturnPerContract"),
+      new FlexTableColumn(ts, "grossReturnTotal"),
       new FlexTableColumn(ts, "maxContracts"),
     ]
   }
