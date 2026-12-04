@@ -256,7 +256,7 @@ export class PositionSizingPanel extends AbstractPanel {
                this.srMoneyConv    ?.isValid() !== false &&
                this.inPercOnCapComp?.isValid() !== false
       default:
-        return false
+        return true
     }
   }
 
@@ -337,6 +337,7 @@ export class PositionSizingPanel extends AbstractPanel {
       result => {
         if (this.selModel.name !== "") {
           this.curModel = structuredClone(this.selModel)
+          this.selModel = new Model()
         }
         this.snackBar.open(this.loc("positionSaved"), undefined, { duration: 3000 })
       }

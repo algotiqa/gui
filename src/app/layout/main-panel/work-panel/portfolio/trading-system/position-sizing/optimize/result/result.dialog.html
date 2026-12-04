@@ -21,6 +21,11 @@
       <td>{{loc("taBestMaxDD")}}</td>
       <td class="data-style">{{res?.bestRun?.medianMaxDrawdownPerc}} %</td>
     </tr>
+
+    <tr>
+      <td>{{loc("taError")}}</td>
+      <td class="error-style" colspan="7">{{res?.error}}</td>
+    </tr>
   </table>
 
   <flex-table #table class="table-panel"

@@ -128,6 +128,10 @@ export class OptimizeResultDialog extends AbstractPanel {
       new FlexTableColumn(ts, "params"),
       new FlexTableColumn(ts, "probOfSuccess"),
       new FlexTableColumn(ts, "probOfFailure"),
+      new FlexTableColumn(ts, "medianReturn"),
+      new FlexTableColumn(ts, "medianReturnOnAcc"),
+      new FlexTableColumn(ts, "medianMaxDrawdownPerc"),
+      new FlexTableColumn(ts, "medianRetDrawdRatio"),
     ]
   }
 

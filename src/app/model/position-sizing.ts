@@ -170,6 +170,7 @@ export class PositionOptimizationResponse {
   targets?    : OptimizationTargets
   results?    : ExecutionResult[]
   bestRun?    : ExecutionResult
+  error?      : string
 }
 
 //=============================================================================
