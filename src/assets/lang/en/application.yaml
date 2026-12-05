@@ -1123,6 +1123,7 @@ page:
       riskPerTradeOnCap  : Risk per trade (on capital)
       riskPerTradeOnEarn : Risk per trade (on earnings)
       percentageOnCapital: Percentage on capital
+      returnSource       : Source of returns
 
       taCurrStep         : Current step
       taTotalSteps       : Total steps
@@ -1158,10 +1159,6 @@ page:
         - id: 5
           name: 5 years
 
-      returnSource: Source of returns
-      returnSourceType:
-        filtered  : Filtered
-        unfiltered: Unfiltered
 
     deleteTradingSystem:
       title  : Delete trading system
@@ -1208,8 +1205,9 @@ page:
 
   module:
     performance:
-      title: Performance analysis for
-      timezone: View timezone
+      title       : Performance analysis for
+      timezone    : View timezone
+      returnSource: Source of returns
       exchange: Exchange
       dataFrom: Data from
       dataTo  : Data to
@@ -1608,6 +1606,10 @@ map:
     O: OR
     M: MOST
     A: AND
+
+  returnSourceType:
+    filtered  : Filtered
+    unfiltered: Unfiltered
 
 # ==============================================================================
 

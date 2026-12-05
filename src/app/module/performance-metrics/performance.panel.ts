@@ -61,10 +61,11 @@ export class TradingSystemPerformancePanel extends AbstractPanel {
   //---
   //-------------------------------------------------------------------------
 
-  period    : PeriodSelectorInfo = new PeriodSelectorInfo()
-  timezone  : string             = "exchange"
-  dataFrom  : string             = ""
-  dataTo    : string             = ""
+  period      : PeriodSelectorInfo = new PeriodSelectorInfo()
+  returnSource: string             = "filtered"
+  timezone    : string             = "exchange"
+  dataFrom    : string             = ""
+  dataTo      : string             = ""
 
   timezones : any
 
@@ -107,6 +108,7 @@ export class TradingSystemPerformancePanel extends AbstractPanel {
     console.log("TradingSystemPerformancePanel: Initializing...")
 
     this.period.daysBack = this.localService.getNumericItem(Setting.Portfolio_TradSys_PerfPeriod, 365)
+    this.returnSource = this.localService.getStringItem(Setting.Portfolio_TradSys_PerfReturns, "filtered")
     this.selTab.setValue(this.localService.getStringItem(Setting.Portfolio_TradSys_PerfTab, "summary"))
 
     this.inventoryService.getExchanges().subscribe(
@@ -135,6 +137,12 @@ export class TradingSystemPerformancePanel extends AbstractPanel {
   onPeriodChange(period: PeriodSelectorInfo) {
     this.localService.setNumericItem(Setting.Portfolio_TradSys_PerfPeriod, period.daysBack)
     this.reload();
+  }
+
+  //-------------------------------------------------------------------------
+
+  onReturnTypeChange(value: string) {
+    this.reload()
   }
 
   //-------------------------------------------------------------------------
@@ -176,10 +184,12 @@ export class TradingSystemPerformancePanel extends AbstractPanel {
     console.log("Reloading with: tsId="+this.tsId+", daysBack="+ this.period+", timezone="+ this.timezone)
 
     let req : PerformanceAnalysisRequest = {
-      daysBack : this.period.daysBack,
-      timezone : this.timezone,
-      fromDate : this.period.fromDate,
-      toDate   : this.period.toDate,
+      daysBack    : this.period.daysBack,
+      timezone    : this.timezone,
+      fromDate    : this.period.fromDate,
+      toDate      : this.period.toDate,
+      returnSource: this.returnSource,
+
     }
 
     if (this.period.custom) {

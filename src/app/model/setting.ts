@@ -15,6 +15,7 @@ export enum Setting {
   Portfolio_TradSys_Running    = "port.ts.running",
   Portfolio_TradSys_Activation = "port.ts.activation",
   Portfolio_TradSys_PerfPeriod = "port.ts.perfPeriod",
+  Portfolio_TradSys_PerfReturns= "port.ts.perfReturns",
   Portfolio_TradSys_PerfTab    = "port.ts.perfTab",
   Portfolio_TradSys_PerfTrade  = "port.ts.perfTrade",
   Portfolio_TradSys_PerfProfit = "port.ts.perfProfit",

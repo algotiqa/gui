@@ -16,10 +16,11 @@
 import {PorTradingSystem, Trade} from "./model";
 
 export class PerformanceAnalysisRequest {
-  daysBack? : number
-  timezone  : string = ""
-  fromDate? : number
-  toDate?   : number
+  daysBack?   : number
+  returnSource: string = "filtered"
+  timezone    : string = ""
+  fromDate?   : number
+  toDate?     : number
 }
 
 //=============================================================================

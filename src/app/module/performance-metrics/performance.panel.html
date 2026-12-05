@@ -5,7 +5,8 @@
 
   <div class="header-layout">
     <period-selector [(period)]="period" (periodChange)="onPeriodChange($event)"></period-selector>
-    <select-required [label]="loc('timezone')" [(key)]="timezone" [list]="timezones" (keyChange)="onTimezoneChange($event)" keyField="timezone" valueField="code"></select-required>
+    <select-required [label]="loc('returnSource')" [(key)]="returnSource" [map]="globalMap('returnSourceType')" (keyChange)="onReturnTypeChange($event)"></select-required>
+    <select-required [label]="loc('timezone')"     [(key)]="timezone" [list]="timezones" (keyChange)="onTimezoneChange($event)" keyField="timezone" valueField="code"></select-required>
     <div>
       <span>{{loc('dataFrom')}} : </span><br/>
       <span>{{loc('dataTo')}} : </span>

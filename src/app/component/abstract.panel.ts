@@ -123,6 +123,12 @@ export abstract class AbstractPanel extends AbstractSubscriber implements OnInit
 
   //---------------------------------------------------------------------------
 
+  public globalMap = (code : string) : any => {
+    return this.labelService.getLabel("map."+ code);
+  }
+
+  //---------------------------------------------------------------------------
+
   public marketType(t : string) : string {
     return this.map("market", t)
   }
