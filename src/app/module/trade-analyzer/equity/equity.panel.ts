@@ -138,19 +138,6 @@ export class TradeEquityPanel extends AbstractPanel {
 
   //-------------------------------------------------------------------------
   //---
-  //--- Public methods
-  //---
-  //-------------------------------------------------------------------------
-
-
-  //-------------------------------------------------------------------------
-
-
-  //-------------------------------------------------------------------------
-
-
-  //-------------------------------------------------------------------------
-  //---
   //--- Private methods
   //---
   //-------------------------------------------------------------------------
@@ -167,6 +154,7 @@ export class TradeEquityPanel extends AbstractPanel {
         }
       },
       xaxis: {
+        type: "category",
         tickAmount: 40,
       },
       grid: {
@@ -254,7 +242,7 @@ export class TradeEquityPanel extends AbstractPanel {
                   : this.buildSerie(te, te.netEquity)
 
       tradeSeries.push(ds)
-      maxLength = Math.max(maxLength, ds.length)
+      maxLength = Math.max(maxLength, ds.data.length)
     })
 
     this.barsOptions.labels = this.buildLabels(maxLength)
