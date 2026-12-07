@@ -24,6 +24,7 @@ import {MatSnackBar, MatSnackBarModule} from "@angular/material/snack-bar";
 import {MatProgressSpinnerModule} from "@angular/material/progress-spinner";
 import {Platform} from "../../model/platform";
 import {HelpButton} from "../../component/button/help/help.button";
+import {NotificationButton} from "../../component/button/notification-button/notification.button";
 
 //=============================================================================
 
@@ -31,7 +32,7 @@ import {HelpButton} from "../../component/button/help/help.button";
     selector: 'header-panel',
     templateUrl: './header-panel.html',
     styleUrls: ['./header-panel.scss'],
-  imports: [MatButtonModule, MatIconModule, MatToolbarModule, MatMenuModule, MatDividerModule, RouterModule, MatSnackBarModule, MatProgressSpinnerModule, HelpButton],
+  imports: [MatButtonModule, MatIconModule, MatToolbarModule, MatMenuModule, MatDividerModule, RouterModule, MatSnackBarModule, MatProgressSpinnerModule, HelpButton, NotificationButton],
     changeDetection: ChangeDetectionStrategy.Eager,
     providers: []
 })
