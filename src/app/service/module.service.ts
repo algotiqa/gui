@@ -21,6 +21,7 @@ export class ModuleService {
   //-------------------------------------------------------------------------
 
   private helpWindow? : WindowProxy
+  private eventWindow?: WindowProxy
 
   //-------------------------------------------------------------------------
   //---
@@ -113,6 +114,26 @@ export class ModuleService {
         console.log("Help viewer's window is null")
       } else {
         this.helpWindow = w
+      }
+    }
+  }
+
+  //-------------------------------------------------------------------------
+
+  public openEventViewer() {
+    let url = "module/event-viewer"
+
+    if (this.eventWindow && !this.eventWindow.closed) {
+      this.eventWindow.location = url
+    }
+    else {
+      let w = window.open(url, '', 'popup,width=1000,height=900,left=100,top=100');
+
+      if (w == null) {
+        console.log("Event viewer's window is null")
+      }
+      else {
+        this.eventWindow = w
       }
     }
   }

@@ -104,6 +104,7 @@ import {
 } from "./app/layout/main-panel/work-panel/inventory/portfolio/view/builder/builder.edit";
 import {HelpViewerPanel} from "./app/module/help-viewer/help-viewer.panel";
 import {PeriodMetricsPanel} from "./app/layout/main-panel/work-panel/portfolio/systems-metrics/period-metrics";
+import { EventViewerPanel } from "./app/module/event-viewer/event-viewer.panel";
 
 //=============================================================================
 
@@ -197,6 +198,7 @@ export const routes: Routes = [
   { path: Url.Module_TradeAnalysis,               component: TradeAnalyzerPanel            },
   { path: Url.Module_CorrelationMatrix,           component: CorrelationMatrixPanel        },
   { path: Url.Module_HelpViewer,                  component: HelpViewerPanel               },
+  { path: Url.Module_EventViewer,                 component: EventViewerPanel              },
 
   { path:'**',                                    component: UnknownPanel },
 ];

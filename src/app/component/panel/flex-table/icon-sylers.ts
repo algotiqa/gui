@@ -269,3 +269,14 @@ var SYSTEM_HEALTH_WARNING = new IconStyle("warning", "#A0A000", "Warning");
 var SYSTEM_HEALTH_ERROR   = new IconStyle("error",   "#A00000", "Error");
 
 //=============================================================================
+
+export class EventLevelStyler implements IconStyler {
+  getStyle(value : number, row? : any) : IconStyle {
+    if (value == 0) return LOG_LEVEL_INFO;
+    if (value == 1) return LOG_LEVEL_WARNING;
+
+    return LOG_LEVEL_ERROR;
+  }
+}
+
+//=============================================================================

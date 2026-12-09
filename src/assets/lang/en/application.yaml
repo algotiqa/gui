@@ -473,6 +473,12 @@ model:
     action  : Action
     message : Message
 
+  platformEvent:
+    eventDate: Date
+    level    : Level
+    title    : Title
+    message  : Message
+
 # ==============================================================================
 # ===
 # === Pages
@@ -1389,6 +1395,9 @@ page:
 
     help:
       search: Search
+
+    event:
+      title: Event viewer
 
 # ==============================================================================
 # ===

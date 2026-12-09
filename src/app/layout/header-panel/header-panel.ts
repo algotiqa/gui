@@ -17,14 +17,13 @@ import {AppEvent, ErrorEvent} from "../../model/event";
 import {EventBusService}   from "../../service/eventbus.service";
 import {LabelService}      from "../../service/label.service";
 import {SessionService}    from "../../service/session.service";
-import {InventoryService}  from "../../service/inventory.service";
 import {AbstractPanel} from "../../component/abstract.panel";
 import {Router, RouterModule} from "@angular/router";
 import {MatSnackBar, MatSnackBarModule} from "@angular/material/snack-bar";
 import {MatProgressSpinnerModule} from "@angular/material/progress-spinner";
 import {Platform} from "../../model/platform";
 import {HelpButton} from "../../component/button/help/help.button";
-import {NotificationButton} from "../../component/button/notification-button/notification.button";
+import {EventButton} from "../../component/button/event/event.button";
 
 //=============================================================================
 
@@ -32,7 +31,8 @@ import {NotificationButton} from "../../component/button/notification-button/not
     selector: 'header-panel',
     templateUrl: './header-panel.html',
     styleUrls: ['./header-panel.scss'],
-  imports: [MatButtonModule, MatIconModule, MatToolbarModule, MatMenuModule, MatDividerModule, RouterModule, MatSnackBarModule, MatProgressSpinnerModule, HelpButton, NotificationButton],
+    imports: [MatButtonModule, MatIconModule, MatToolbarModule, MatMenuModule, MatDividerModule,
+              RouterModule, MatSnackBarModule, MatProgressSpinnerModule, HelpButton, EventButton ],
     changeDetection: ChangeDetectionStrategy.Eager,
     providers: []
 })
@@ -54,14 +54,12 @@ export class HeaderPanel extends AbstractPanel {
 	            labelService     : LabelService,
               router           : Router,
               private _snackBar: MatSnackBar,
-              public  sessionService   : SessionService,
-              private inventoryService : InventoryService) {
+              public  sessionService : SessionService) {
 		super(eventBusService, labelService, router, "header");
 
     eventBusService.subscribeToError(this.onError)
     eventBusService.subscribeToApp(AppEvent.SUBMIT_START, this.onSubmitStart)
     eventBusService.subscribeToApp(AppEvent.SUBMIT_END,   this.onSubmitEnd)
-
 	}
 
 	//-------------------------------------------------------------------------
@@ -98,12 +96,6 @@ export class HeaderPanel extends AbstractPanel {
   private onSubmitEnd = (event : AppEvent) => {
     this.spinnerHidden = true
   }
-
-  //-------------------------------------------------------------------------
-  //---
-  //--- Private methods
-  //---
-  //-------------------------------------------------------------------------
 }
 
 //=============================================================================

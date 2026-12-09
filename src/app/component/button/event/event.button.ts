@@ -7,32 +7,31 @@
 //=== By using this file, you agree to the terms and conditions of that license.
 //=============================================================================
 
-import {Component, Input, ChangeDetectionStrategy} from "@angular/core";
+import {Component, ChangeDetectionStrategy} from "@angular/core";
 import {ModuleService} from "../../../service/module.service";
 import {MatIconButton} from "@angular/material/button";
 import {MatIcon} from "@angular/material/icon";
 import {MatBadge} from "@angular/material/badge";
-import {EventService} from "../../../service/event.service";
-import {interval, Subscription} from "rxjs";
-import {Setting} from "../../../model/setting";
+import {Subscription} from "rxjs";
 import {AbstractPanel} from "../../abstract.panel";
 import {EventBusService} from "../../../service/eventbus.service";
 import {LabelService} from "../../../service/label.service";
 import {Router} from "@angular/router";
+import {PlatformEventService} from "../../../service/platform-event.service";
 
 //=============================================================================
 
 @Component({
-  selector: 'notification-button',
-  templateUrl: './notification.button.html',
-  styleUrls  :['./notification.button.scss'],
+  selector: 'event-button',
+  templateUrl: './event.button.html',
+  styleUrls  :['./event.button.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [MatIcon, MatIconButton, MatBadge]
 })
 
 //=============================================================================
 
-export class NotificationButton extends AbstractPanel {
+export class EventButton extends AbstractPanel {
 
   //-------------------------------------------------------------------------
   //---
@@ -40,9 +39,9 @@ export class NotificationButton extends AbstractPanel {
   //---
   //-------------------------------------------------------------------------
 
-  count : number = 4;
+  count : number = 0;
 
-  reloadInterval? : Subscription;
+  eventSubscription? : Subscription;
 
   //-------------------------------------------------------------------------
   //---
@@ -54,16 +53,16 @@ export class NotificationButton extends AbstractPanel {
               labelService         : LabelService,
               router               : Router,
               private moduleService: ModuleService,
-              private eventService : EventService) {
+              private eventService : PlatformEventService) {
     super(eventBusService, labelService, router, "", "");
   }
 
   //-------------------------------------------------------------------------
 
   override init = () : void => {
-    this.reloadInterval = interval(5000).subscribe(
-      result => {
-        this.refresh()
+    this.eventSubscription = this.eventService.getNewEventsCountStream().subscribe(
+      ec => {
+        this.count = ec.count
       }
     )
   }
@@ -71,7 +70,7 @@ export class NotificationButton extends AbstractPanel {
   //-------------------------------------------------------------------------
 
   override destroy = () : void => {
-    this.reloadInterval?.unsubscribe()
+    this.eventSubscription?.unsubscribe()
   }
 
   //-------------------------------------------------------------------------
@@ -95,19 +94,7 @@ export class NotificationButton extends AbstractPanel {
   //-------------------------------------------------------------------------
 
   onClick() {
-//    this.moduleService.openHelpViewer(this.help);
-  }
-
-  //-------------------------------------------------------------------------
-  //---
-  //--- Poller
-  //---
-  //-------------------------------------------------------------------------
-
-  private refresh() {
-    this.eventService.getNewEventsCount().subscribe(res => {
-      this.count = res
-    })
+    this.moduleService.openEventViewer();
   }
 }
 

@@ -19,7 +19,7 @@ import {MatIcon} from "@angular/material/icon";
   templateUrl: './help.button.html',
   styleUrls  :['./help.button.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [ MatIcon, MatIconButton]
+  imports: [MatIcon, MatIconButton]
 })
 
 //=============================================================================

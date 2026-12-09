@@ -7,10 +7,9 @@
 //=== By using this file, you agree to the terms and conditions of that license.
 //=============================================================================
 
-
 //=============================================================================
 //===
-//=== Events
+//=== AppEvents
 //===
 //=============================================================================
 
@@ -83,7 +82,8 @@ export class AppEvent<T = any>  {
   static PORTFOLIO_EDIT_START  : string = "portfolio.edit.start";
   static PORTBUILDER_EDIT_START: string = "portBuilder.edit.start";
 
-  static ALLOCATION_LIST_RELOAD : string = "allocation.list.reload";
+  static ALLOCATION_LIST_RELOAD   : string = "allocation.list.reload";
+  static PLATFORMEVENT_LIST_RELOAD: string = "platformEvent.list.reload";
 }
 
 //=============================================================================

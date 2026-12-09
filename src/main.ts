@@ -39,7 +39,7 @@ import {BroadcastService} from "./app/service/broadcast.service";
 import {StateService} from "./app/service/state.service";
 import {NavigationService} from "./app/service/navigation.service";
 import {HelpService} from "./app/service/help.service";
-import {EventService} from "./app/service/event.service";
+import {PlatformEventService} from "./app/service/platform-event.service";
 
 //=============================================================================
 
@@ -59,7 +59,7 @@ bootstrapApplication(AppComponent, {
     ApplicationService,
     BroadcastService,
     EventBusService,
-    EventService,
+    PlatformEventService,
     HttpService,
     InventoryService,
     CollectorService,

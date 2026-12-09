@@ -1,0 +1,20 @@
+<div class="main-layout">
+  <module-title-panel icon="notifications" title="{{loc('title')}}" (onClose)="onCloseClick()"></module-title-panel>
+
+  <list-panel>
+    <list-buttons>
+      <delete-button (click)="onDeleteClick()" [disabled]="disDelete"></delete-button>
+    </list-buttons>
+
+    <!-- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -->
+
+    <list-content>
+      <flex-table #table class="form-layout"
+                  [columns]       = "columns"
+                  [dataProvider]  = "service"
+                  (onRowsSelected)="onRowSelected($event)"
+      ></flex-table>
+    </list-content>
+  </list-panel>
+
+</div>
