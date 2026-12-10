@@ -2,7 +2,12 @@
   <div class="search-panel">
     <mat-form-field class="search-field">
       <mat-label>Filter</mat-label>
-      <input matInput (keyup)="updateFilter($event)" placeholder="...">
+      <input matInput (keyup)="applyFilter()" [formControl]="textToFilter" placeholder="...">
+      @if (textToFilter.value != "") {
+        <button matSuffix mat-icon-button (click)="onFilterClear()">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
     </mat-form-field>
 
     <ng-content></ng-content>

@@ -23,6 +23,7 @@ import {MatTooltip} from "@angular/material/tooltip";
 import {InputTextRequired} from "../../form/input-text-required/input-text-required";
 import {RoundBox} from "../../form/round-box/round-box";
 import {Lib} from "../../../lib/lib";
+import {FormControl, FormsModule, ReactiveFormsModule, Validators} from "@angular/forms";
 
 //=============================================================================
 
@@ -37,7 +38,7 @@ export type FlexTableUpdateListener<T> = (data : T[], selection : SelectionModel
     templateUrl: './flex-table.panel.html',
     styleUrls: ['./flex-table.panel.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [MatTableModule, MatSortModule, MatIconModule, MatFormFieldModule, MatInputModule, MatCheckboxModule, MatButtonModule, MatTooltip, InputTextRequired, RoundBox]
+  imports: [MatTableModule, MatSortModule, MatIconModule, MatFormFieldModule, MatInputModule, MatCheckboxModule, MatButtonModule, MatTooltip, InputTextRequired, RoundBox, FormsModule, ReactiveFormsModule]
 })
 
 //=============================================================================
@@ -67,7 +68,7 @@ export class FlexTablePanel<T = any> implements AfterViewInit {
   tableData = new MatTableDataSource<T>();
   selection = new SelectionModel<T>(true, []);
 
-  textToFilter : string = ""
+  textToFilter = new FormControl('')
 
   //-------------------------------------------------------------------------
   //---
@@ -165,6 +166,13 @@ export class FlexTablePanel<T = any> implements AfterViewInit {
 
   //-------------------------------------------------------------------------
 
+  onFilterClear() {
+    this.textToFilter.setValue("")
+    this.applyFilter()
+  }
+
+  //-------------------------------------------------------------------------
+
   isAllSelected() {
     const numSelected = this.selection.selected.length;
     const numRows     = this.tableData.data.length;
@@ -182,14 +190,6 @@ export class FlexTablePanel<T = any> implements AfterViewInit {
 
     this.selection.select(...this.tableData.filteredData);
     this.onRowsSelected.emit(this.selection.selected)
-  }
-
-  //-------------------------------------------------------------------------
-
-  updateFilter(event: Event) {
-    const filterValue = (event.target as HTMLInputElement).value;
-    this.textToFilter = filterValue.trim().toLowerCase()
-    this.applyFilter()
   }
 
   //-------------------------------------------------------------------------
@@ -267,7 +267,13 @@ export class FlexTablePanel<T = any> implements AfterViewInit {
   //-------------------------------------------------------------------------
 
   private filterPredicate = (row: T, filter: string) : boolean => {
-    return this.filter(row, this.textToFilter)
+    let value = ""
+
+    if (this.textToFilter.value) {
+      value = this.textToFilter.value.trim()
+    }
+
+    return this.filter(row, value)
   }
 
   //-------------------------------------------------------------------------
