@@ -52,10 +52,11 @@ export class FlexTablePanel<T = any> implements AfterViewInit {
   //-------------------------------------------------------------------------
 
   @Input()  dataProvider? : ListService<T>;
-  @Input()  searchPanel    = true
   @Input()  updateListener : FlexTableUpdateListener<T>|undefined = undefined
   @Output() onRowsSelected : EventEmitter<T[]> = new EventEmitter<T[]>();
   @Output() onRefresh      : EventEmitter<any> = new EventEmitter<any>();
+
+  @Input()  searchPanel    = true
 
   @ViewChild(MatSort) sort : MatSort |null = null;
 
@@ -69,6 +70,10 @@ export class FlexTablePanel<T = any> implements AfterViewInit {
   selection = new SelectionModel<T>(true, []);
 
   textToFilter = new FormControl('')
+
+  expandedRow: T | null = null;
+
+  _expandable = false
 
   //-------------------------------------------------------------------------
   //---
@@ -96,6 +101,10 @@ export class FlexTablePanel<T = any> implements AfterViewInit {
   set columns(value: FlexTableColumn[]) {
     this.tableColumns     = value;
     this.displayedColumns = ["select", ...value.map( c => c.column )]
+
+    if (this._expandable) {
+      this.displayedColumns.push("expand")
+    }
   }
 
   //-------------------------------------------------------------------------
@@ -113,6 +122,25 @@ export class FlexTablePanel<T = any> implements AfterViewInit {
     this.rowCount       = value.length
     this.applyFilter()
     this.handleUpdateListener()
+  }
+
+  //-------------------------------------------------------------------------
+
+  get expandable() : boolean {
+    return this._expandable
+  }
+
+  //-------------------------------------------------------------------------
+
+  @Input()
+  set expandable(value : boolean) {
+    this._expandable = value
+
+    this.displayedColumns = ["select", ...this.tableColumns.map( c => c.column )]
+
+    if (value) {
+      this.displayedColumns.push("expand")
+    }
   }
 
   //-------------------------------------------------------------------------
@@ -258,6 +286,18 @@ export class FlexTablePanel<T = any> implements AfterViewInit {
     let text    = Lib.csv.build(headers, rows)
 
     Lib.browser.downloadText(text, "table-export.csv", "text/csv")
+  }
+
+  //-------------------------------------------------------------------------
+
+  isExpanded(row: T) {
+    return this.expandedRow === row;
+  }
+
+  //-------------------------------------------------------------------------
+
+  toggle(row: T) {
+    this.expandedRow = this.isExpanded(row) ? null : row;
   }
 
   //-------------------------------------------------------------------------
