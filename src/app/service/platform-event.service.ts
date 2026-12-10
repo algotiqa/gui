@@ -8,6 +8,7 @@
 //=============================================================================
 
 import {Injectable}  from "@angular/core";
+import {HttpParams} from "@angular/common/http";
 import {defer, Observable, repeat, retry, throwError} from "rxjs";
 import {webSocket} from "rxjs/webSocket";
 import {HttpService} from "./http.service";
@@ -66,13 +67,25 @@ export class PlatformEventService {
   //---------------------------------------------------------------------------
 
   public setEventsAsViewed = (ids : number[]): Observable<void> => {
-    return this.httpService.put<void>('/api/event/v1/events?'+ids, {});
+    let params = new HttpParams({
+      fromObject: {
+        id: ids
+      }
+    })
+
+    return this.httpService.put<void>('/api/event/v1/events', {}, { params: params });
   }
 
   //---------------------------------------------------------------------------
 
   public deleteEvents = (ids : number[]): Observable<void> => {
-    return this.httpService.delete<void>('/api/event/v1/events?'+ ids);
+    let params = new HttpParams({
+      fromObject: {
+        id: ids
+      }
+    })
+
+    return this.httpService.delete<void>('/api/event/v1/events', { params: params });
   }
 }
 
