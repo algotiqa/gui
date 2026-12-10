@@ -89,7 +89,9 @@
       <div class="element-detail-wrapper"
            [class.element-detail-wrapper-expanded]="isExpanded(row)">
         <div class="element-detail">
-            {{row.message}}
+          @if (detailTemplate) {
+            <ng-container *ngTemplateOutlet="detailTemplate; context: {$implicit: row}"></ng-container>
+          }
         </div>
       </div>
     </td>

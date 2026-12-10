@@ -10,13 +10,19 @@
 
     <list-content>
       <flex-table #table class="form-layout"
-                  [columns]       = "columns"
-                  [dataProvider]  = "service"
-                  (onRowsSelected)="onRowSelected($event)"
-                  [expandable]    = "true"
+                  [columns]        = "columns"
+                  [dataProvider]   = "service"
+                  [detailTemplate] = "eventDetail"
+                  (onRowsSelected) = "onRowSelected($event)"
+                  [expandable]     = "true"
       >
       </flex-table>
     </list-content>
   </list-panel>
 
+  <ng-template #eventDetail let-event>
+    <div class="event-detail">
+      {{event.message}}
+    </div>
+  </ng-template>
 </div>

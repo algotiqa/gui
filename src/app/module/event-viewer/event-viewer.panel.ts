@@ -129,9 +129,9 @@ export class EventViewerPanel extends AbstractPanel {
     let bp = this.labelService.getLabel("model.platformEvent");
 
     this.columns = [
-      new FlexTableColumn(bp, "eventDate"),
       new FlexTableColumn(bp, "level", undefined, new EventLevelStyler()),
       new FlexTableColumn(bp, "title"),
+      new FlexTableColumn(bp, "eventDate"),
     ]
   }
 
