@@ -40,6 +40,10 @@ export interface FlexTableDetailContext<T> {
 
 //=============================================================================
 
+export type BolderFunction<T = any> = (row : T) => boolean
+
+//=============================================================================
+
 @Component({
     selector: 'flex-table',
     templateUrl: './flex-table.panel.html',
@@ -61,11 +65,12 @@ export class FlexTablePanel<T = any> implements AfterViewInit {
   @Input()  dataProvider? : ListService<T>;
   @Input()  updateListener : FlexTableUpdateListener<T>|undefined = undefined
   @Output() onRowsSelected : EventEmitter<T[]> = new EventEmitter<T[]>();
+  @Output() onRowExpanded  : EventEmitter<T> = new EventEmitter<T>();
   @Output() onRefresh      : EventEmitter<any> = new EventEmitter<any>();
 
   @Input()  searchPanel    = true
   @Input()  detailTemplate?: TemplateRef<FlexTableDetailContext<T>>
-
+  @Input()  bolderFunction? : BolderFunction
   @ViewChild(MatSort) sort : MatSort |null = null;
 
   //-------------------------------------------------------------------------
@@ -209,6 +214,16 @@ export class FlexTablePanel<T = any> implements AfterViewInit {
 
   //-------------------------------------------------------------------------
 
+  isBold(row : T) : boolean {
+    if (this.bolderFunction) {
+      return this.bolderFunction(row)
+    }
+
+    return false
+  }
+
+  //-------------------------------------------------------------------------
+
   isAllSelected() {
     const numSelected = this.selection.selected.length;
     const numRows     = this.tableData.data.length;
@@ -306,6 +321,10 @@ export class FlexTablePanel<T = any> implements AfterViewInit {
 
   toggle(row: T) {
     this.expandedRow = this.isExpanded(row) ? null : row;
+
+    if (this.expandedRow != null) {
+      this.onRowExpanded.emit(row)
+    }
   }
 
   //-------------------------------------------------------------------------

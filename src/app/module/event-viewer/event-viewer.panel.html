@@ -3,7 +3,8 @@
 
   <list-panel>
     <list-buttons>
-      <delete-button (click)="onDeleteClick()" [disabled]="disDelete"></delete-button>
+      <set-as-read-button (click)="onSetAsReadClick()" [disabled]="disDelete"></set-as-read-button>
+      <delete-button      (click)="onDeleteClick()"    [disabled]="disDelete"></delete-button>
     </list-buttons>
 
     <!-- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -->
@@ -14,15 +15,20 @@
                   [dataProvider]   = "service"
                   [detailTemplate] = "eventDetail"
                   (onRowsSelected) = "onRowSelected($event)"
+                  (onRowExpanded)  = "onRowExpanded($event)"
                   [expandable]     = "true"
+                  [bolderFunction] = "isBold"
       >
       </flex-table>
     </list-content>
   </list-panel>
 
-  <ng-template #eventDetail let-event>
-    <div class="event-detail">
-      {{event.message}}
-    </div>
-  </ng-template>
 </div>
+
+<!-- Expanded panel - - - - - - - - - -->
+
+<ng-template #eventDetail let-event>
+  <div class="event-detail">
+    {{event.message}}
+  </div>
+</ng-template>

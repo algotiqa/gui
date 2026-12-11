@@ -22,6 +22,7 @@ import {PlatformEvent} from "../../model/platform-event";
 import {DeleteButton} from "../../component/button/delete/delete.button";
 import {IsoDateTranscoder} from "../../component/panel/flex-table/transcoders";
 import {EventLevelStyler} from "../../component/panel/flex-table/icon-sylers";
+import {SetAsReadButton} from "../../component/button/set-as-read/set-as-read.button";
 
 //=============================================================================
 
@@ -37,6 +38,7 @@ import {EventLevelStyler} from "../../component/panel/flex-table/icon-sylers";
     ListContent,
     ListPanel,
     DeleteButton,
+    SetAsReadButton,
   ]
 })
 
@@ -101,6 +103,32 @@ export class EventViewerPanel extends AbstractPanel {
 
   //-------------------------------------------------------------------------
 
+  onRowExpanded(e : PlatformEvent) {
+    let ids = [ e.id ]
+
+    this.eventService.setEventsAsViewed(ids).subscribe(
+      res => {
+        e.viewed = true
+      }
+    )
+  }
+
+  //-------------------------------------------------------------------------
+
+  onSetAsReadClick() {
+    if (this.selection.length != 0) {
+      let ids = this.selection.map( e => { return e.id })
+
+      this.eventService.setEventsAsViewed(ids).subscribe(
+        res => {
+          this.selection.forEach(e => { e.viewed = true })
+        }
+      )
+    }
+  }
+
+  //-------------------------------------------------------------------------
+
   onDeleteClick() {
     if (this.selection.length != 0) {
       let ids = this.selection.map( e => { return e.id })
@@ -123,6 +151,12 @@ export class EventViewerPanel extends AbstractPanel {
   //---
   //--- Init methods
   //---
+  //-------------------------------------------------------------------------
+
+  isBold(row : PlatformEvent) : boolean {
+    return !row.viewed
+  }
+
   //-------------------------------------------------------------------------
 
   setupColumns = () => {

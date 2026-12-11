@@ -42,6 +42,7 @@ button:
   builder    : Builder
   help       : Help
   performance: Performance
+  setAsRead  : Set as read
 
 menu-button:
   view          : View

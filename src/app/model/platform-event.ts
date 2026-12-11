@@ -20,7 +20,7 @@ export class PlatformEvent {
   level?    : number
   title?    : string
   message?  : string
-  viewed?   : boolean
+  viewed    : boolean = false
 }
 
 //=============================================================================

@@ -103,6 +103,7 @@
   <tr mat-row        *matRowDef="let row; columns: displayedColumns;"
       class="element-row"
       [class.expanded-row]="isExpanded(row)"
+      [class.bold-row]    ="isBold(row)"
       (click)="onRowClick(row)"
   ></tr>
 
