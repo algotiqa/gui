@@ -8,7 +8,7 @@
 //=============================================================================
 
 import {Component, ChangeDetectionStrategy, ViewChild} from '@angular/core';
-import {ActivatedRoute, Router} from "@angular/router";
+import {Router} from "@angular/router";
 import {AbstractPanel} from "../../component/abstract.panel";
 import {EventBusService} from "../../service/eventbus.service";
 import {LabelService} from "../../service/label.service";
@@ -20,7 +20,6 @@ import {AppEvent} from "../../model/event";
 import {PlatformEventService} from "../../service/platform-event.service";
 import {PlatformEvent} from "../../model/platform-event";
 import {DeleteButton} from "../../component/button/delete/delete.button";
-import {IsoDateTranscoder} from "../../component/panel/flex-table/transcoders";
 import {EventLevelStyler} from "../../component/panel/flex-table/icon-sylers";
 import {SetAsReadButton} from "../../component/button/set-as-read/set-as-read.button";
 

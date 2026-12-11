@@ -7,12 +7,14 @@
 //=== By using this file, you agree to the terms and conditions of that license.
 //=============================================================================
 
+@import "../../../../../../../../styles/variables";
+
+//=============================================================================
+
 .ts-card {
   margin: 4px;
-  //margin-top:  8px;
-  //margin-left: 8px;
-  width:       620px;
-  background-color: #FFFFFF;
+  width: 620px;
+  background-color: $whiteColor;
 }
 
 //=============================================================================
