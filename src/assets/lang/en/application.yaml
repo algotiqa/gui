@@ -379,11 +379,11 @@ model:
   positionOptimiz:
     modelName             : Model
     params                : Parameters
-    probOfSuccess         : Prob of success
-    probOfFailure         : Prob of failure
+    probOfSuccess         : Prob of success (%)
+    probOfFailure         : Prob of failure (%)
     medianReturn          : Return
-    medianReturnOnAcc     : Ret on Acc
-    medianMaxDrawdownPerc : MaxDD %
+    medianReturnOnAcc     : Ret on Acc (%)
+    medianMaxDrawdownPerc : MaxDD (%)
     medianRetDrawdRatio   : Ret/MaxDD
 
   account:
