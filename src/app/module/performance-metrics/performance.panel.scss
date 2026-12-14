@@ -7,6 +7,10 @@
 //=== By using this file, you agree to the terms and conditions of that license.
 //=============================================================================
 
+@import "../../../styles/variables";
+
+//=============================================================================
+
 .main-layout {
   width: 100%;
   display: flex;
@@ -17,6 +21,7 @@
   gap: 8px;
   height   : 100%;
   overflow: hidden;
+  background-color: $whiteColor;
 }
 
 //=============================================================================
