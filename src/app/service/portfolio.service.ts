@@ -289,6 +289,18 @@ export class PortfolioService {
   }
 
   //---------------------------------------------------------------------------
+
+  public deleteAllocations = (ids : number[]): Observable<void> => {
+    let params = new HttpParams({
+      fromObject: {
+        id: ids
+      }
+    })
+
+    return this.httpService.delete<void>('/api/portfolio/v1/allocations', { params: params });
+  }
+
+  //---------------------------------------------------------------------------
   //--- Portfolio builders
   //---------------------------------------------------------------------------
 

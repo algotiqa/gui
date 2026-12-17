@@ -61,6 +61,7 @@ export class AllocationListPanel extends AbstractPanel {
 
   columns  : FlexTableColumn[] = [];
   service  : ListService<AllocationFull>;
+  selection: Allocation[] = []
   disRun   : boolean = true;
   disView  : boolean = true;
   disDelete: boolean = true;
@@ -144,6 +145,7 @@ export class AllocationListPanel extends AbstractPanel {
   //-------------------------------------------------------------------------
 
   onRowSelected(selection : Allocation[]) {
+    this.selection = selection
     this.updateButtons(selection);
   }
 
@@ -183,7 +185,15 @@ export class AllocationListPanel extends AbstractPanel {
   //-------------------------------------------------------------------------
 
   onDeleteClick() {
+    if (this.selection.length != 0) {
+      let ids = this.selection.map( e => { return e.id })
 
+      this.portfolioService.deleteAllocations(ids).subscribe(
+        res => {
+          this.emitToApp(new AppEvent<any>(AppEvent.ALLOCATION_LIST_RELOAD))
+        }
+      )
+    }
   }
 
   //-------------------------------------------------------------------------

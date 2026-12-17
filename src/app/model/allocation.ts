@@ -27,7 +27,7 @@ export enum AllocationStatus {
 //-----------------------------------------------------------------------------
 
 export class Allocation {
-  id?                : number
+  id                 : number = 0
   portfolioId?       : number
   runDate?           : Date
   runType            : string = ""
