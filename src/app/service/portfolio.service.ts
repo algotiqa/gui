@@ -14,7 +14,7 @@ import {
   PorTradingSystem,
   StatusResponse,
   TradingSystemPropertyResponse,
-  Portfolio, TradingSystemAssignable,
+  Portfolio, TradingSystemAssignable, PorPortfolio,
 } from "../model/model";
 import {HttpService}     from "./http.service";
 import {ListResponse} from "../model/flex-table";
@@ -215,8 +215,8 @@ export class PortfolioService {
   //--- Portfolios
   //---------------------------------------------------------------------------
 
-  public getPortfolios = (): Observable<ListResponse<Portfolio>> => {
-    return this.httpService.get<ListResponse<Portfolio>>('/api/portfolio/v1/portfolios');
+  public getPortfolios = (): Observable<ListResponse<PorPortfolio>> => {
+    return this.httpService.get<ListResponse<PorPortfolio>>('/api/portfolio/v1/portfolios');
   }
 
   //---------------------------------------------------------------------------

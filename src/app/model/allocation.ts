@@ -11,6 +11,7 @@ import {Portfolio} from "./model";
 
 export class AllocationSpec {
   portfolioId? : number
+  capital?     : number
 }
 
 //=============================================================================

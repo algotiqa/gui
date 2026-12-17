@@ -8,7 +8,6 @@
 //=============================================================================
 
 import {Component, ViewChild, ChangeDetectionStrategy} from '@angular/core';
-
 import {MatInputModule}       from "@angular/material/input";
 import {MatCardModule}        from "@angular/material/card";
 import {MatIconModule}        from "@angular/material/icon";
@@ -22,17 +21,20 @@ import {Router, RouterModule} from "@angular/router";
 import {Url} from "../../../../../model/urls";
 import {AppEvent} from "../../../../../model/event";
 import {interval, Observable, Subscription} from "rxjs";
-import {CreateButton} from "../../../../../component/button/create/create.button";
 import {ListButtons, ListContent, ListPanel} from "../../../../../component/panel/list-panel/list-panel";
 import {ViewButton} from "../../../../../component/button/view/view.button";
 import {NavigationService} from "../../../../../service/navigation.service";
-import {Allocation, AllocationFull, AllocationSpec, AllocationStatus} from "../../../../../model/allocation";
+import {Allocation, AllocationFull, AllocationStatus} from "../../../../../model/allocation";
 import {PortfolioService} from "../../../../../service/portfolio.service";
 import {SelectTextRequired} from "../../../../../component/form/select-optional/select-optional";
-import {PortfolioFull} from "../../../../../model/model";
-import {InventoryService} from "../../../../../service/inventory.service";
+import {PorPortfolio} from "../../../../../model/model";
 import {AllocationRunTypeStyler, AllocationStatusStyler} from "../../../../../component/panel/flex-table/icon-sylers";
 import {IsoDateTranscoder} from "../../../../../component/panel/flex-table/transcoders";
+import {RunButton} from "../../../../../component/button/run/run.button";
+import {DeleteButton} from "../../../../../component/button/delete/delete.button";
+import {MatDialog} from "@angular/material/dialog";
+import {DialogData} from "./dialog-data";
+import {AllocationRunDialog} from "./run.dialog";
 
 //=============================================================================
 
@@ -41,7 +43,7 @@ import {IsoDateTranscoder} from "../../../../../component/panel/flex-table/trans
     templateUrl: './allocation.list.html',
     styleUrls:  ['./allocation.list.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [MatButtonModule, MatCardModule, MatIconModule, MatInputModule, RouterModule, FlexTablePanel, CreateButton, ListButtons, ListContent, ListPanel, ViewButton, SelectTextRequired]
+  imports: [MatButtonModule, MatCardModule, MatIconModule, MatInputModule, RouterModule, FlexTablePanel, ListButtons, ListContent, ListPanel, ViewButton, SelectTextRequired, RunButton, DeleteButton]
 })
 
 //=============================================================================
@@ -55,12 +57,13 @@ export class AllocationListPanel extends AbstractPanel {
   //-------------------------------------------------------------------------
 
   portfolioId: number = 0
-  portfolios : PortfolioFull[] = []
+  portfolios : PorPortfolio[] = []
 
   columns  : FlexTableColumn[] = [];
   service  : ListService<AllocationFull>;
-  disCreate: boolean = true;
+  disRun   : boolean = true;
   disView  : boolean = true;
+  disDelete: boolean = true;
 
   @ViewChild("table") table : FlexTablePanel<AllocationFull>|null = null;
 
@@ -75,8 +78,8 @@ export class AllocationListPanel extends AbstractPanel {
   constructor(eventBusService          : EventBusService,
               labelService             : LabelService,
               router                   : Router,
+              public  dialog           : MatDialog,
               private navigationService: NavigationService,
-              private inventoryService : InventoryService,
               private portfolioService : PortfolioService) {
 
     super(eventBusService, labelService, router, "portfolio.allocation", "allocation");
@@ -89,7 +92,7 @@ export class AllocationListPanel extends AbstractPanel {
       this.updateButtons([])
     })
 
-    inventoryService.getPortfolios(true).subscribe(
+    portfolioService.getPortfolios().subscribe(
       result => {
         this.portfolios = result.result
         this.portfolios.forEach( p => {
@@ -134,7 +137,7 @@ export class AllocationListPanel extends AbstractPanel {
   //-------------------------------------------------------------------------
 
   onPortfolioChange(porId : number) : void {
-    this.disCreate = porId == 0
+    this.disRun = porId == 0
     this.table?.reload()
   }
 
@@ -146,12 +149,23 @@ export class AllocationListPanel extends AbstractPanel {
 
   //-------------------------------------------------------------------------
 
-  onCreateClick() {
-    let spec = new AllocationSpec();
-    spec.portfolioId = this.portfolioId;
+  onRunClick() {
+    let p = this.findPortfolio(this.portfolioId)
+    if (p == null) {
+      return
+    }
 
-    this.portfolioService.addAllocation(spec).subscribe(res => {
-      this.table?.reload()
+    const dialogRef = this.dialog.open(AllocationRunDialog, {
+      minWidth : "450px",
+      data: <DialogData>{
+        portfolio: p,
+      }
+    })
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result) {
+        this.table?.reload()
+      }
     })
   }
 
@@ -164,6 +178,12 @@ export class AllocationListPanel extends AbstractPanel {
     if (selection.length > 0) {
       this.navigateTo([ Url.Portfolio_Allocations, selection[0].id ]);
     }
+  }
+
+  //-------------------------------------------------------------------------
+
+  onDeleteClick() {
+
   }
 
   //-------------------------------------------------------------------------
@@ -199,7 +219,8 @@ export class AllocationListPanel extends AbstractPanel {
   //-------------------------------------------------------------------------
 
   private updateButtons = (selection : Allocation[]) => {
-    this.disView = (selection.length != 1)
+    this.disView   = (selection.length != 1)
+    this.disDelete = (selection.length == 0)
   }
 
   //-------------------------------------------------------------------------
@@ -212,6 +233,19 @@ export class AllocationListPanel extends AbstractPanel {
     })
 
     return res
+  }
+
+  //-------------------------------------------------------------------------
+
+  private findPortfolio(id:number) : PorPortfolio|null {
+    for (let i=0; i<this.portfolios.length; i++) {
+      let p = this.portfolios[i]
+      if (p.id == id) {
+        return p
+      }
+    }
+
+    return null
   }
 }
 

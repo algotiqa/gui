@@ -506,6 +506,30 @@ export class PorTradingSystem {
 }
 
 //=============================================================================
+
+export class PorPortfolio {
+  id?                    : number
+  username?              : string
+  name?                  : string
+  accountPerc?           : number
+  maxMarginPerc?         : number
+  correlationPeriod?     : number
+  periodType?            : string
+  runPeriod?             : number
+  paused?                : boolean
+  accountId?             : number
+  accountCode?           : string
+  accountName?           : string
+  accountCurrentCapital? : number
+  accountActive?         : boolean
+  accountCurrencyId?     : number
+  accountCurrencyCode?   : string
+  accountCurrencySymbol? : string
+  supportsAccounting?    : boolean
+  connectionId?          : number
+}
+
+//=============================================================================
 //===
 //=== System adapter
 //===

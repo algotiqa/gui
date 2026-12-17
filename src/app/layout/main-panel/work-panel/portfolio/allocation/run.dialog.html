@@ -1,0 +1,10 @@
+<h2 mat-dialog-title>{{loc("title")}}</h2>
+<mat-dialog-content class="main-layout">
+  <input-text-required      [label]="loc('portfolio')" [(value)]="p.name" [disabled]="true"></input-text-required>
+  <input-number #aCapitCtrl [label]="loc('capital')"   [(value)]="capital" [min]="0" [max]="999999999"></input-number>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onRunClick()" [disabled]="!runEnabled()">{{button("run")}}</button>
+  <button mat-button mat-dialog-close>{{button("cancel")}}</button>
+</mat-dialog-actions>

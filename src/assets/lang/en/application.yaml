@@ -1166,6 +1166,10 @@ page:
         - id: 5
           name: 5 years
 
+    allocationRun:
+      title    : Allocation run
+      portfolio: Portfolio
+      capital  : Account capital
 
     deleteTradingSystem:
       title  : Delete trading system

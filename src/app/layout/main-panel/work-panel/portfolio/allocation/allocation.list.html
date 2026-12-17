@@ -3,8 +3,9 @@
     <select-optional [label]="loc('portfolio')" [(key)]="portfolioId"
                      [list]="portfolios" keyField="id" valueField="name"
                      (keyChange)="onPortfolioChange($event)"></select-optional>
-    <create-button (click)="onCreateClick()" [disabled]="disCreate"></create-button>
+    <run-button    (click)="onRunClick()"    [disabled]="disRun"></run-button>
     <view-button   (click)="onViewClick()"   [disabled]="disView"></view-button>
+    <delete-button (click)="onDeleteClick()" [disabled]="disDelete"></delete-button>
   </list-buttons>
 
   <!-- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -->
