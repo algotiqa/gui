@@ -58,7 +58,7 @@ export class PortfolioEditPanel extends AbstractPanel {
   accounts    : Account[] = []
   periodTypes : Object [] = []
 
-  suppAccounting = false
+  suppAccounting? = false
 
   @ViewChild("pNameCtrl")    pNameCtrl?    : InputTextRequired
   @ViewChild("pAccPercCtrl") pAccPercCtrl? : InputNumber
@@ -95,7 +95,8 @@ export class PortfolioEditPanel extends AbstractPanel {
     let pf : PortfolioFull = event.params;
     this.ps = Object.assign(new PortfolioSpec(), pf)
 
-    this.periodTypes = this.labelService.getLabel("map.periodType")
+    this.suppAccounting = pf.supportsAccounting
+    this.periodTypes    = this.labelService.getLabel("map.periodType")
   }
 
   //-------------------------------------------------------------------------
