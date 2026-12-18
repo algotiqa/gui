@@ -38,7 +38,7 @@
     "@angular/cli": "~22.3.1",
     "@angular/compiler-cli": "^22.3.3",
     "@types/jasmine": "~5.1.15",
-    "esbuild": "0.27.3",
+    "esbuild": "0.28.2",
     "istanbul-lib-instrument": "^6.0.3",
     "jasmine-core": "~5.13.0",
     "karma": "~6.4.4",
