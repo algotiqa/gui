@@ -8,7 +8,7 @@
 //=============================================================================
 
 export enum Platform {
-  Version     = "dev",
+  Version     = "0.9.7",
   HelpBaseUrl = "https://algotiqa.github.io/algotiqa/"+ Version
 }
 
