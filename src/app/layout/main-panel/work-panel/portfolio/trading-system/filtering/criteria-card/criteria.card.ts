@@ -76,7 +76,7 @@ export class CriteriaCard extends AbstractPanel {
   //-------------------------------------------------------------------------
 
   backColor() : string {
-    return this.changed ? "#FFF0F0" : "#FFFFFF"
+    return this.changed ? "#FFF0F0" : "#FAF9FD"
   }}
 
 //=============================================================================
