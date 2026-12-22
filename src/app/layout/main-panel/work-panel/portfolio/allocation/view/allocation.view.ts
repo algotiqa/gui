@@ -31,13 +31,15 @@ import {MatSnackBar} from "@angular/material/snack-bar";
 import {LabelTranscoder, MapTranscoder} from "../../../../../../component/panel/flex-table/transcoders";
 import {NavigationService} from "../../../../../../service/navigation.service";
 import {PortfolioService} from "../../../../../../service/portfolio.service";
-import {Allocation} from "../../../../../../model/allocation";
+import {Allocation, FilterOutcome} from "../../../../../../model/allocation";
 import {
   FilterActionStyler,
   LogLevelStyler,
   RedBooleanStyler, SystemHealthStyler
 } from "../../../../../../component/panel/flex-table/icon-sylers";
 import {ModuleService} from "../../../../../../service/module.service";
+import {PerformanceButton} from "../../../../../../component/button/performance/performance.button";
+import {AppEvent} from "../../../../../../model/event";
 
 //=============================================================================
 
@@ -46,7 +48,7 @@ import {ModuleService} from "../../../../../../service/module.service";
   templateUrl: './allocation.view.html',
   styleUrls:  ['./allocation.view.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [MatButtonModule, MatCardModule, MatIconModule, MatInputModule, RouterModule, ListPanel, ListButtons, ListContent, FlexTablePanel, MatTab, MatTabGroup, BackButton, DeleteButton]
+  imports: [MatButtonModule, MatCardModule, MatIconModule, MatInputModule, RouterModule, ListPanel, ListButtons, ListContent, FlexTablePanel, MatTab, MatTabGroup, BackButton, DeleteButton, PerformanceButton]
 })
 
 //=============================================================================
@@ -73,6 +75,8 @@ export class AllocationViewPanel extends AbstractPanel {
   markets : Object[] = []
   runType : {[index:string]:any} = {}
   status  : {[index:string]:any} = {}
+
+  selection : FilterOutcome[] = []
 
   //-------------------------------------------------------------------------
   //---
@@ -124,34 +128,25 @@ export class AllocationViewPanel extends AbstractPanel {
   //-------------------------------------------------------------------------
 
   onDeleteClick() {
-    // let data : ConfirmationDialogData = {
-    //   labels: "deletePortfolio"
-    // }
-    //
-    // this.dialog.open(ConfirmationDialog, {data}).afterClosed().subscribe(result => {
-    //   if (!result) {
-    //     return
-    //   }
-    //
-    //   this.inventoryService.deletePortfolio(this.id).subscribe( status => {
-    //     if (status == DeleteResponse.Ok) {
-    //       this.navigateTo([ Url.Inventory_Portfolios ])
-    //     }
-    //     else {
-    //       let message = this.loc("delete."+status)
-    //       this.snackBar.open(message, this.button("ok"))
-    //     }
-    //   })
-    // })
+    this.portfolioService.deleteAllocations([ this.id ]).subscribe(
+      res => {
+        this.navigationService.pop()
+      }
+    )
   }
 
   //-------------------------------------------------------------------------
 
-  onRowSelected(selection : PorTradingSystem[]) {
-    // this.selection = selection
+  onRowSelected(selection : FilterOutcome[]) {
+    this.selection = selection
   }
 
   //-------------------------------------------------------------------------
+
+  onPerformanceClick() {
+    let id = this.selection[0].tsId
+    this.moduleService.openPerformanceMetrics(id)
+  }
 
   //-------------------------------------------------------------------------
   //---

@@ -69,7 +69,7 @@ export class AllocTradingSystem {
 //=============================================================================
 
 export class FilterOutcome {
-  tsId?           : number
+  tsId            : number = 0
   tsName?         : string
   tsDataSymbol?   : string
   tsBrokerSymbol? : string

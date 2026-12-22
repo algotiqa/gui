@@ -3,6 +3,7 @@
     <back-button></back-button>
     |
     <delete-button (click)="onDeleteClick()"></delete-button>
+    <performance-button (click)="onPerformanceClick()" [disabled]="selection.length != 1"></performance-button>
   </list-buttons>
 
   <!-- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -->
@@ -55,8 +56,9 @@
       <!-- - - - - - - - - - - - - - - - - - - - - -->
 
       <mat-tab label="{{loc('tabFilters.title')}}">
-        <flex-table [columns] = "filterCols"
-                    [data]    = "ae.report.filterOutcomes">
+        <flex-table [columns]       = "filterCols"
+                    [data]          = "ae.report.filterOutcomes"
+                    (onRowsSelected)="onRowSelected($event)">
         </flex-table>
       </mat-tab>
 
