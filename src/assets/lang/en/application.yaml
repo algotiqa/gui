@@ -704,7 +704,7 @@ page:
       combinationModeD: Combination mode (deactivations)
       filterSaved     : Filter saved
       threshold       : Threshold level
-      filteringPeriod : Filtering period
+      samplingType    : Sampling type
       summ:
         name        : Metric
         unfiltered  : Unfiltered

@@ -179,6 +179,16 @@ export class FilteringPanel extends AbstractPanel {
 
   //-------------------------------------------------------------------------
 
+  onSamplingChange(value : string) {
+    if (this.tradingSystem.engineCode == "external" && value == "realtime") {
+      setTimeout(() => {
+        this.sampling = "weekly"
+      }, 200)
+    }
+  }
+
+  //-------------------------------------------------------------------------
+
   onRunClick() {
     this.callService(this.filter)
   }
