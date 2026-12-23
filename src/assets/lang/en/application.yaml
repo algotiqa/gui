@@ -404,8 +404,6 @@ model:
     accountPerc       : Account %
     maxMarginPerc     : Max margin %
     correlationPeriod : Correlation period (days)
-    periodType        : Period type
-    runPeriod         : Run period (weeks/months)
     paused            : Paused
     accountCode       : Account
     accountName       : Account
@@ -706,11 +704,7 @@ page:
       combinationModeD: Combination mode (deactivations)
       filterSaved     : Filter saved
       threshold       : Threshold level
-      every: every
-      WE   : week
-      WEs  : weeks
-      MO   : month
-      MOs  : months
+      filteringPeriod : Filtering period
       summ:
         name        : Metric
         unfiltered  : Unfiltered
@@ -773,7 +767,7 @@ page:
             name: Net return * Average trade / MaxDD
         algorOptions:
           - id: simple
-            name: Simple (fast, conditions are not combined)
+            name: Simple
         profile: Profile
         profiles:
           symmetric : Symmetric
@@ -1607,9 +1601,10 @@ map:
       none  : None
       simple: Simple
 
-  periodType:
-    WE : Weekly
-    MO : Monthly
+  samplingType:
+    realtime : Realtime
+    weekly   : Weekly (every Saturday)
+    monthly  : Monthly (first day)
 
   filterCombinationMode:
     O: At least one is true (OR)

@@ -21,12 +21,12 @@ import {MatOptionModule} from "@angular/material/core";
 import {MatSelectModule} from "@angular/material/select";
 import {MatSlideToggleModule} from "@angular/material/slide-toggle";
 import {
-  Portfolio, TradingSystemSmall,
+  TradingSystemInfo,
 } from "../../../../../../model/model";
 import {
   FilterAnalysisRequest,
   FilterAnalysisResponse, FilterRun, Activation, Summary,
-  TradingFilter, Outcomes, EquityVsAverageConfig,
+  TradingFilter, Outcomes, EquityVsAverageConfig, SetFilterRequest,
 } from "../../../../../../model/filtering";
 import {MatTabsModule} from "@angular/material/tabs";
 import {MatButtonModule} from "@angular/material/button";
@@ -80,7 +80,7 @@ import {ModuleService} from "../../../../../../service/module.service";
     templateUrl: './filtering.panel.html',
     styleUrls: ['./filtering.panel.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [RouterModule, MatExpansionModule, MatIconModule, MatFormFieldModule, FormsModule, MatInputModule, MatOptionModule, MatSelectModule, MatSlideToggleModule, MatTabsModule, MatButtonModule, MatDividerModule, MatGridListModule, SimpleTablePanel, MatDialogModule, ChartComponent, MatCardModule, PeriodSelector, ListButtons, ListContent, ListPanel, ListLeft, BackButton, SaveButton, ReloadButton, RunButton, OptimizeButton, NetReturnCard, EquityVsAverageCard, MaxDrawdownCard, WinningPercentageCard, TrendLineCard, MatButtonToggle, MatButtonToggleGroup, ReactiveFormsModule, SelectRequired, MatMenu, MatCheckbox, MatMenuTrigger, ToggleButton, AverageTradeCard, ProfitFactorCard, SharpeRatioCard, Sqn100Card, ReturnMaxddRatioCard, FlatButton, PerformanceButton]
+  imports: [RouterModule, MatExpansionModule, MatIconModule, MatFormFieldModule, FormsModule, MatInputModule, MatOptionModule, MatSelectModule, MatSlideToggleModule, MatTabsModule, MatButtonModule, MatDividerModule, MatGridListModule, SimpleTablePanel, MatDialogModule, ChartComponent, MatCardModule, PeriodSelector, ListButtons, ListContent, ListPanel, ListLeft, BackButton, SaveButton, ReloadButton, RunButton, OptimizeButton, NetReturnCard, EquityVsAverageCard, MaxDrawdownCard, WinningPercentageCard, TrendLineCard, MatButtonToggle, MatButtonToggleGroup, ReactiveFormsModule, SelectRequired, MatMenu, MatCheckbox, MatMenuTrigger, ToggleButton, AverageTradeCard, ProfitFactorCard, SharpeRatioCard, Sqn100Card, ReturnMaxddRatioCard, PerformanceButton]
 })
 
 //=============================================================================
@@ -95,12 +95,11 @@ export class FilteringPanel extends AbstractPanel {
 
   period : PeriodSelectorInfo = new PeriodSelectorInfo()
 
-  result       = new FilterAnalysisResponse()
-  filter       = new TradingFilter()
-  baseline     = new TradingFilter()
-  tradingSystem= new TradingSystemSmall()
-
-  error : boolean = false
+  sampling      = "realtime"
+  result        = new FilterAnalysisResponse()
+  filter        = new TradingFilter()
+  baseline      = new TradingFilter()
+  tradingSystem = new TradingSystemInfo()
 
   summaryColumns: FlexTableColumn[] = [];
   summaryData   : SummaryRow[]      = []
@@ -113,11 +112,10 @@ export class FilteringPanel extends AbstractPanel {
   metricChartOptions : ChartOptions
   showMarkers : boolean = false
 
-  portName? = ""
-  portTime? = ""
-
   metric = "none"
-  metrics : Metric[] = []
+
+  metrics       : Metric[] = []
+  samplingTypes : Object[] = []
 
   //-------------------------------------------------------------------------
 
@@ -153,7 +151,7 @@ export class FilteringPanel extends AbstractPanel {
     this.equityChartOptions = this.buildEquityChartOptions    (this.loc("equities"))
     this.activChartOptions  = this.buildActivationChartOptions(this.loc("filterOutcome"))
     this.metricChartOptions = this.buildMetricChartOptions    (this.loc("filterMetric"))
-    this.period.daysBack = 0
+    this.period.daysBack    = 0
   }
 
   //-------------------------------------------------------------------------
@@ -165,19 +163,14 @@ export class FilteringPanel extends AbstractPanel {
   override init = () : void => {
     this.tsId             = Number(this.route.snapshot.paramMap.get("id"));
     this.combinationModes = this.labelService.getLabel("map.filterCombinationMode")
+    this.samplingTypes    = this.labelService.getLabel("map.samplingType")
+    this.callService()
   }
 
   //-------------------------------------------------------------------------
   //---
   //--- Event methods
   //---
-  //-------------------------------------------------------------------------
-
-  onPeriodChange(period : PeriodSelectorInfo) {
-    console.log("On period change")
-    this.callService()
-  }
-
   //-------------------------------------------------------------------------
 
   onCriterionChange(config : { enabled : boolean }, checked : boolean) {
@@ -211,20 +204,26 @@ export class FilteringPanel extends AbstractPanel {
   //-------------------------------------------------------------------------
 
   saveDisabled() : boolean {
-    if (this.baseline) {
-      return this.baseline.equals(this.filter)
+    let samplingChanged = false
+    if (this.result) {
+      samplingChanged = this.result.tradingSystem.samplingType != this.sampling
     }
 
-    return true
+    return this.baseline.equals(this.filter) && !samplingChanged
   }
 
   //-------------------------------------------------------------------------
 
   onSaveClick() {
-    this.portfolioService.setTradingFilters(this.tsId, this.filter).subscribe(
+    let req = new SetFilterRequest()
+    req.samplingType = this.sampling
+    req.filter       = this.filter
+
+    this.portfolioService.setTradingFilter(this.tsId, req).subscribe(
       result => {
         this.baseline = TradingFilter.fromJson(this.filter)
-        this.snackBar.open(this.loc("filterSaved"), undefined, { duration: 3000 })
+        this.result.tradingSystem.samplingType = this.sampling
+        this.callService()
       }
     )
   }
@@ -344,22 +343,24 @@ export class FilteringPanel extends AbstractPanel {
     req.filter = filter
     req.period = this.period.getSelectedPeriod()
 
+    if (filter) {
+      req.samplingType = this.sampling
+    }
+
     this.portfolioService.runFilterAnalysis(this.tsId, req).subscribe(
       res => {
-        this.result         = res
-        this.filter         = TradingFilter.fromJson(res.filter)
-        this.baseline       = TradingFilter.fromJson(res.baseline)
-        this.tradingSystem  = res.tradingSystem
-        this.summaryData    = this.buildSummary(res.summary)
+        this.result        = res
+        this.filter        = TradingFilter.fromJson(res.filter)
+        this.baseline      = TradingFilter.fromJson(res.baseline)
+        this.tradingSystem = res.tradingSystem
+        this.summaryData   = this.buildSummary(res.summary)
+        this.sampling      = res.tradingSystem.samplingType
+
         this.createEquityChart(res);
         this.createActivationChart(res);
-        this.setupPortfolioInfo(res.portfolio)
         this.setupMetrics(res.outcomes)
-        this.error = false
       },
       err => {
-        //--- Disable things as probably the trading system is not assigned to a portfolio
-        this.error = true
       }
     )
   }
@@ -467,17 +468,6 @@ export class FilteringPanel extends AbstractPanel {
     }
 
     return Lib.chart.buildDataset(this.loc(label), time, values);
-  }
-
-  //-------------------------------------------------------------------------
-
-  private setupPortfolioInfo(p : Portfolio) {
-    let plural = (p.runPeriod != 1) ? "s" : ""
-    let every  = this.loc("every")
-    let period = this.loc(p.periodType + plural)
-
-    this.portName = p.name
-    this.portTime = every +" "+ p.runPeriod +" "+ period
   }
 
   //-------------------------------------------------------------------------

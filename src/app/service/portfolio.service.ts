@@ -25,7 +25,7 @@ import {TradeAnalysisRequest, TradeAnalysisResponse} from "../model/trade-analys
 import {
   FilterAnalysisRequest,
   FilterAnalysisResponse,
-  FilterOptimizationRequest, FilterOptimizationResponse,
+  FilterOptimizationRequest, FilterOptimizationResponse, SetFilterRequest,
   TradingFilter
 } from "../model/filtering";
 import {
@@ -131,7 +131,7 @@ export class PortfolioService {
 
   //---------------------------------------------------------------------------
 
-  public setTradingFilters = (tsId : number, filters : TradingFilter): Observable<string> => {
+  public setTradingFilter = (tsId : number, filters : SetFilterRequest): Observable<string> => {
     return this.httpService.post<string>('/api/portfolio/v1/trading-systems/'+ tsId +'/filters', filters);
   }
 

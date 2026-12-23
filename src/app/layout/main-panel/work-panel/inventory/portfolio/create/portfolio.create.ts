@@ -55,8 +55,7 @@ export class PortfolioCreatePanel extends AbstractPanel {
 
   ps = new PortfolioSpec()
 
-  accounts    : Account[] = []
-  periodTypes : Object [] = []
+  accounts : Account[] = []
 
   suppAccounting = false
 
@@ -65,7 +64,6 @@ export class PortfolioCreatePanel extends AbstractPanel {
   @ViewChild("pAccPercCtrl") pAccPercCtrl? : InputNumber
   @ViewChild("pMaxPercCtrl") pMaxPercCtrl? : InputNumber
   @ViewChild("pCorrPerCtrl") pCorrPerCtrl? : InputNumber
-  @ViewChild("pRunPerCtrl")  pRunPerCtrl?  : InputNumber
 
   //-------------------------------------------------------------------------
   //---
@@ -94,7 +92,6 @@ export class PortfolioCreatePanel extends AbstractPanel {
     console.log("PortfolioCreatePanel: Starting...");
 
     this.ps = new PortfolioSpec()
-    this.periodTypes = this.labelService.getLabel("map.periodType")
   }
 
   //-------------------------------------------------------------------------
@@ -121,8 +118,7 @@ export class PortfolioCreatePanel extends AbstractPanel {
             this.pAccountCtrl?.isValid() &&
             this.pAccPercCtrl?.isValid() &&
             this.pMaxPercCtrl?.isValid() &&
-            this.pCorrPerCtrl?.isValid() &&
-            this.pRunPerCtrl ?.isValid()
+            this.pCorrPerCtrl?.isValid()
   }
 
   //-------------------------------------------------------------------------

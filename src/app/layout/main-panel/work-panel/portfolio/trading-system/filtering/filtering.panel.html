@@ -2,10 +2,10 @@
   <list-buttons>
     <back-button></back-button>
     |
-    <period-selector    [(period)]="period" (periodChange)="onPeriodChange($event)"></period-selector>
-    <run-button         (click)="onRunClick()"      [disabled]="error"></run-button>
-    <optimize-button    (click)="onOptimizeClick()" [disabled]="error"></optimize-button>
-    <save-button        (click)="onSaveClick()"     [disabled]="saveDisabled()||error"></save-button>
+    <period-selector    [(period)]="period"></period-selector>
+    <run-button         (click)="onRunClick()"></run-button>
+    <optimize-button    (click)="onOptimizeClick()" [disabled]="sampling != result.tradingSystem.samplingType"></optimize-button>
+    <save-button        (click)="onSaveClick()" [disabled]="saveDisabled()"></save-button>
     <reload-button      (click)="onReloadClick()"  ></reload-button>
     <performance-button (click)="onPerformanceClick()"></performance-button>
     <span class="divider"></span>
@@ -13,10 +13,6 @@
                      keyField="id" valueField="name" iconField="icon" iconClass="material-symbols-outlined"
                      (keyChange)="onMetricChange($event)"></select-required>
     <toggle-button label="{{loc('markers')}}" [(checked)]="showMarkers" (checkedChange)="onMarkersChange()"></toggle-button>
-    <div class="portfolio-info">
-      <span class="portfolio-name">{{portName}}</span>
-      <span class="portfolio-time">{{portTime}}</span>
-    </div>
   </list-buttons>
 
   <!-- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -->
@@ -29,6 +25,10 @@
       </mat-card-header>
 
       <mat-card-content class="content-layout">
+        <div>
+          <select-required [label]="loc('filteringPeriod')" [(key)]="sampling" [map]="samplingTypes"></select-required><br/>
+        </div>
+
         <div>
           <select-required [label]="loc('combinationModeA')" [(key)]="filter.activation.combinationMode"   [map]="combinationModes"></select-required>
           <button mat-icon-button [matMenuTriggerFor]="criteriaMenuA">

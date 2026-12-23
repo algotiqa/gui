@@ -7,8 +7,19 @@
 //=== By using this file, you agree to the terms and conditions of that license.
 //=============================================================================
 
-import {FieldOptimization, Portfolio, TradingSystemSmall} from "./model";
+import {FieldOptimization, TradingSystemInfo} from "./model";
 import {SelectedPeriod} from "../component/form/period-selector/period-selector";
+
+//=============================================================================
+//===
+//=== SetFilterRequest
+//===
+//=============================================================================
+
+export class SetFilterRequest {
+  samplingType? : string
+  filter?       : TradingFilter
+}
 
 //=============================================================================
 //===
@@ -17,8 +28,9 @@ import {SelectedPeriod} from "../component/form/period-selector/period-selector"
 //=============================================================================
 
 export class FilterAnalysisRequest {
-  period? : SelectedPeriod
-  filter? : TradingFilter
+  period?       : SelectedPeriod
+  samplingType? : string
+  filter?       : TradingFilter
 }
 
 //=============================================================================
@@ -156,13 +168,12 @@ export class ReturnMaxDDRatioConfig extends BaseConfig {}
 //=============================================================================
 
 export class FilterAnalysisResponse {
-  tradingSystem : TradingSystemSmall = new TradingSystemSmall()
-  filter        : TradingFilter      = new TradingFilter()
-  baseline      : TradingFilter      = new TradingFilter()
-  summary       : Summary            = new Summary()
-  equities      : Equities           = new Equities()
-  outcomes      : Outcomes           = new Outcomes()
-  portfolio     : Portfolio          = new Portfolio()
+  tradingSystem : TradingSystemInfo = new TradingSystemInfo()
+  filter        : TradingFilter     = new TradingFilter()
+  baseline      : TradingFilter     = new TradingFilter()
+  summary       : Summary           = new Summary()
+  equities      : Equities          = new Equities()
+  outcomes      : Outcomes          = new Outcomes()
 }
 
 //=============================================================================

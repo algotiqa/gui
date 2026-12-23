@@ -47,6 +47,13 @@ export class Exchange {
 
 //=============================================================================
 
+export enum EngineCode {
+  External = "external",
+  Tiq      = "tiq"
+}
+
+//-----------------------------------------------------------------------------
+
 export class TradingSystemSpec {
   id?               : number
   name?             : string
@@ -411,8 +418,6 @@ export class PortfolioSpec {
   accountPerc        : number  = 100
   maxMarginPerc      : number  = 75
   correlationPeriod  : number  = 180
-  periodType         : string  = "WE"
-  runPeriod          : number  = 4
   paused             : boolean = true
 }
 
@@ -588,9 +593,11 @@ export class PortfolioMonitoringResponse extends BaseMonitoring {
 
 //=============================================================================
 
-export class TradingSystemSmall {
-  id   : number = 0
-  name : string = ""
+export class TradingSystemInfo {
+  id           : number = 0
+  name         : string = ""
+  samplingType : string = ""
+  engineCode   : string = ""
 }
 
 //=============================================================================
